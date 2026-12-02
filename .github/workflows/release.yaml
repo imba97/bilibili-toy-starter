@@ -1,0 +1,54 @@
+name: Release Toy
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test
+        run: pnpm test --run
+
+      - name: Build
+        run: pnpm build
+
+      - name: Install Toy CLI
+        env:
+          VERSION: v0.8.0
+        run: |
+          installer="$RUNNER_TEMP/install-toy.sh"
+          bin_dir="$RUNNER_TEMP/toy-cli"
+          curl --fail --silent --show-error --location https://boss.hdslb.com/toy-cli/toy/install.sh --output "$installer"
+          BIN_DIR="$bin_dir" bash "$installer"
+          "$bin_dir/toy" version
+          printf '%s\n' "$bin_dir" >> "$GITHUB_PATH"
+
+      - name: Submit Toy update for review
+        env:
+          TOY_ID: ${{ vars.TOY_ID }}
+          TOY_SESSION_TOKEN: ${{ secrets.TOY_SESSION_TOKEN }}
+        run: |
+          : "${TOY_ID:?Set the TOY_ID repository variable}"
+          : "${TOY_SESSION_TOKEN:?Set the TOY_SESSION_TOKEN repository secret}"
+          toy update "$TOY_ID" ./dist --yes --json
