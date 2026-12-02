@@ -80,11 +80,11 @@ pnpm exec esno scripts/publish-toy.ts update "$TOY_ID"
 
 ### 推送版本标签后自动送审
 
-已有 Toy 可以配置 [发布 workflow](./.github/workflows/release.yaml)。在 GitHub 仓库的 **Settings → Secrets and variables → Actions** 中添加以下配置。
+已有 Toy 可以配置 [发布 workflow](./.github/workflows/release.yaml)。在 GitHub 仓库的 **Settings → Secrets and variables → Actions → Secrets** 中添加以下配置。
 
 | 名称 | 类型 | 值 |
 | --- | --- | --- |
-| `TOY_ID` | Repository variable | 已有 Toy 的 ID |
+| `TOY_ID` | Repository secret | 已有 Toy 的 ID |
 | `TOY_SESSION_TOKEN` | Repository secret | 为同一个 Toy 创建的 Deploy Token |
 
 配置好后运行 `pnpm release`，由 bumpp 提升版本、提交并推送版本标签。CI 只在推送匹配 `v*` 的标签时触发，按锁文件安装依赖、执行测试、构建 `dist`，然后用 Toy CLI v0.8.0 提交更新。作品上线时间取决于 B 站审核。

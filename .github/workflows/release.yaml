@@ -46,9 +46,9 @@ jobs:
 
       - name: Submit Toy update for review
         env:
-          TOY_ID: ${{ vars.TOY_ID }}
+          TOY_ID: ${{ secrets.TOY_ID }}
           TOY_SESSION_TOKEN: ${{ secrets.TOY_SESSION_TOKEN }}
         run: |
-          : "${TOY_ID:?Set the TOY_ID repository variable}"
+          : "${TOY_ID:?Set the TOY_ID repository secret}"
           : "${TOY_SESSION_TOKEN:?Set the TOY_SESSION_TOKEN repository secret}"
           toy update "$TOY_ID" ./dist --yes --json
