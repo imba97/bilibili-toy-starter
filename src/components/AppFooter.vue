@@ -7,8 +7,6 @@
 // 与 Production（正式发布，走真实 ToySDK）。
 // preview URL 单独标 "Preview" 便于区分来源，但底层 SDK 行为与本地 Dev 一致。
 //
-// 组件自身读取 toy.mockEnabled() / __BUILD_COMMIT__ / __APP_VERSION__，
-// 业务页面无需关心 env 识别 —— 直接放在 layout 任意位置即可。
 import { computed } from 'vue'
 import { toy } from 'bilibili-toy'
 import { REPO_URL } from '@/constants'
@@ -28,12 +26,8 @@ const modeTitle = computed(() =>
       : '当前走本地 mock 数据'
 )
 
-// Build-time constants injected by `buildInfoPlugin` (see vite.config.ts).
-// 非 git checkout 时 commitFull 为空,整个 footer 不渲染。
-const commitFull = __BUILD_COMMIT__
-const commitShort = commitFull.slice(0, 7).toLowerCase()
-const appVersion = __APP_VERSION__
-const commitHref = commitFull ? `${REPO_URL}/commit/${commitFull}` : REPO_URL
+const { hash: commitFull, shortHash: commitShort, version: appVersion } = __BUILD_STAMP__
+const commitHref = `${REPO_URL}/commit/${commitFull}`
 </script>
 
 <template>
@@ -41,16 +35,18 @@ const commitHref = commitFull ? `${REPO_URL}/commit/${commitFull}` : REPO_URL
     <hr class="border-t border-pink-100 mb-3" />
     <div class="flex items-center justify-center gap-2 flex-wrap">
       <span :title="modeTitle">{{ modeLabel }}</span>
-      <span aria-hidden="true">·</span>
-      <a
-        :href="commitHref"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="hover:text-pink-500 transition"
-        :title="`View commit ${commitFull} on GitHub`"
-      >
-        commit <span class="font-mono">{{ commitShort }}</span>
-      </a>
+      <template v-if="commitFull">
+        <span aria-hidden="true">·</span>
+        <a
+          :href="commitHref"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-mono hover:text-pink-500 transition"
+          :title="commitFull"
+        >
+          {{ commitShort }}
+        </a>
+      </template>
       <span aria-hidden="true">·</span>
       <span>v{{ appVersion }}</span>
     </div>

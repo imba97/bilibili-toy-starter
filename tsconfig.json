@@ -12,7 +12,7 @@
       "@/*": ["./src/*"]
     },
     "resolveJsonModule": true,
-    "types": ["vite/client", "node", "bilibili-toy/types"],
+    "types": ["vite/client", "node", "bilibili-toy/types", "unplugin-build-stamp/client"],
     "allowImportingTsExtensions": true,
     "strict": true,
     "noFallthroughCasesInSwitch": true,

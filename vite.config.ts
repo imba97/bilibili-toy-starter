@@ -7,7 +7,7 @@
 
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
-import { buildInfoPlugin } from './scripts/vite-plugins/build-info.ts'
+import buildStamp from 'unplugin-build-stamp/vite'
 import vue from '@vitejs/plugin-vue'
 // Vue Router 5 built-in file-based routing (src/pages/ → routes).
 // MUST be placed before vue() so <route> blocks in SFCs are picked up.
@@ -17,7 +17,12 @@ import UnoCSS from 'unocss/vite'
 export default defineConfig({
   // --- Vite (base) ---
   base: './',
-  plugins: [buildInfoPlugin(), VueRouter({ caseSensitive: false }), vue(), UnoCSS()],
+  plugins: [
+    buildStamp({ cwd: fileURLToPath(new URL('.', import.meta.url)) }),
+    VueRouter({ caseSensitive: false }),
+    vue(),
+    UnoCSS()
+  ],
 
   resolve: {
     alias: {
