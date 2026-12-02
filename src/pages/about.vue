@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// filepath: src/pages/about.vue
-//
-// 关于页：项目简介 + 技术栈。
-// 纯静态展示 —— 无 SDK 调用、无云存储读写。
+import { dependencies } from '../../package.json'
+import { REPO_URL } from '@/constants'
+
+const sdkVersionRange = dependencies['bilibili-toy']
 </script>
 
 <template>
@@ -26,195 +26,83 @@
 
       <p class="text-sm text-gray-600 leading-relaxed">
         <span class="font-semibold text-pink-600">bilibili-toy-starter</span>
-        是面向 <span class="font-medium">Bilibili Toy 平台</span>
-        的起始仓库，提供 Toy 应用模板与配套的 TypeScript SDK 封装，开 fork 后即可快速搭建自己的
-        Toy。
+        是哔哩哔哩 Toy 平台的 Vue 3 脚手架，附带登录、每日签到和排行榜示例。
       </p>
 
-      <div class="flex flex-col gap-2">
-        <h3 class="text-sm font-bold text-gray-700 flex items-center gap-2">
-          <span class="i-carbon:flash text-pink-500 text-base" />
-          特性
-        </h3>
-
-        <ul class="flex flex-col gap-1.5 text-sm text-gray-600">
-          <li class="flex items-start gap-1.5">
-            <span class="i-carbon:chevron-right text-pink-400 mt-0.5 shrink-0 text-xs" />
-            <span><span class="font-medium text-gray-700">Mock override</span> · dev 零 RPC</span>
-          </li>
-          <li class="flex items-start gap-1.5">
-            <span class="i-carbon:chevron-right text-pink-400 mt-0.5 shrink-0 text-xs" />
-            <span><span class="font-medium text-gray-700">Host-ready retry</span> · 自动退避</span>
-          </li>
-          <li class="flex items-start gap-1.5">
-            <span class="i-carbon:chevron-right text-pink-400 mt-0.5 shrink-0 text-xs" />
-            <span
-            ><span class="font-medium text-gray-700">错误归一化</span> · 统一前缀与类型守卫</span
-            >
-          </li>
-          <li class="flex items-start gap-1.5">
-            <span class="i-carbon:chevron-right text-pink-400 mt-0.5 shrink-0 text-xs" />
-            <span><span class="font-medium text-gray-700">两段式发布</span> · 预览确认再提交</span>
-          </li>
-          <li class="flex items-start gap-1.5">
-            <span class="i-carbon:chevron-right text-pink-400 mt-0.5 shrink-0 text-xs" />
-            <span><span class="font-medium text-gray-700">Vite + Vitest</span> · 构建与测试</span>
-          </li>
-          <li class="flex items-start gap-1.5">
-            <span class="i-carbon:chevron-right text-pink-400 mt-0.5 shrink-0 text-xs" />
-            <span
-            ><span class="font-medium text-gray-700">Toy 容器兼容</span> · 相对路径 + hash</span
-            >
-          </li>
-        </ul>
-      </div>
+      <ul class="flex flex-col gap-2 text-sm text-gray-600">
+        <li class="flex items-start gap-2">
+          <span aria-hidden="true" class="i-carbon:checkbox-checked-filled text-pink-500 mt-0.5 shrink-0" />
+          <span><strong class="text-gray-700">每日签到</strong> 登录后累计签到天数，保存到自己的 Toy 云存储。</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span aria-hidden="true" class="i-carbon:trophy text-pink-500 mt-0.5 shrink-0" />
+          <span><strong class="text-gray-700">排行榜</strong> 查看累计签到排名，也可以在自己的榜单页面隐藏本人条目，服务端成绩保留。</span>
+        </li>
+      </ul>
     </div>
 
     <div
       class="w-full px-6 py-6 rounded-2xl bg-white shadow-sm border border-pink-200 flex flex-col gap-3"
     >
       <h3 class="text-base font-bold text-gray-700 flex items-center gap-2">
-        <span class="i-carbon:compare text-pink-500 text-lg" />
-        相比直接调 window.toy
+        <span aria-hidden="true" class="i-carbon:flash text-pink-500 text-lg" />
+        开发与预览
       </h3>
-
-      <div class="rounded-xl border border-pink-100 overflow-hidden text-xs">
-        <div class="grid grid-cols-2 bg-pink-50 text-gray-700 font-semibold">
-          <div class="px-3 py-2 border-r border-pink-100">直接调 window.toy</div>
-          <div class="px-3 py-2">本 starter</div>
-        </div>
-
-        <div class="grid grid-cols-2 border-t border-pink-100">
-          <div class="px-3 py-2 border-r border-pink-100 text-gray-500">dev 模式无 mock 调试</div>
-          <div class="px-3 py-2 text-gray-700">Mock override，本地跑通全部业务</div>
-        </div>
-
-        <div class="grid grid-cols-2 border-t border-pink-100 bg-gray-50/40">
-          <div class="px-3 py-2 border-r border-pink-100 text-gray-500">
-            host 注入失败需手写重试
-          </div>
-          <div class="px-3 py-2 text-gray-700">Host-ready retry 自动退避</div>
-        </div>
-
-        <div class="grid grid-cols-2 border-t border-pink-100">
-          <div class="px-3 py-2 border-r border-pink-100 text-gray-500">
-            手判 status / code / name
-          </div>
-          <div class="px-3 py-2 text-gray-700">isToyError / isDeniedError 一行判</div>
-        </div>
-
-        <div class="grid grid-cols-2 border-t border-pink-100 bg-gray-50/40">
-          <div class="px-3 py-2 border-r border-pink-100 text-gray-500">
-            手拼 publish 命令易误发
-          </div>
-          <div class="px-3 py-2 text-gray-700">两段式：预览→确认</div>
-        </div>
-
-        <div class="grid grid-cols-2 border-t border-pink-100 bg-gray-50/40">
-          <div class="px-3 py-2 border-r border-pink-100 text-gray-500">入口散落、类型自维护</div>
-          <div class="px-3 py-2 text-gray-700">8 namespace + 完整 TS 类型</div>
-        </div>
-
-        <div class="grid grid-cols-2 border-t border-pink-100">
-          <div class="px-3 py-2 border-r border-pink-100 text-gray-500">SDK 升级要改类型</div>
-          <div class="px-3 py-2 text-gray-700">Proxy 转发，新方法零成本跟随</div>
-        </div>
-
-        <div class="grid grid-cols-2 border-t border-pink-100 bg-gray-50/40">
-          <div class="px-3 py-2 border-r border-pink-100 text-gray-500">mock 刷新即丢</div>
-          <div class="px-3 py-2 text-gray-700">localStorage 持久化，刷新恢复</div>
-        </div>
-
-        <div class="grid grid-cols-2 border-t border-pink-100">
-          <div class="px-3 py-2 border-r border-pink-100 text-gray-500">
-            无环境判断、靠 if 硬编码
-          </div>
-          <div class="px-3 py-2 text-gray-700">env 自动识别 Dev / Preview / Prod</div>
-        </div>
-
-        <div class="grid grid-cols-2 border-t border-pink-100 bg-gray-50/40">
-          <div class="px-3 py-2 border-r border-pink-100 text-gray-500">从零搭、规范靠文档</div>
-          <div class="px-3 py-2 text-gray-700">模板即规范，fork 即可开工</div>
-        </div>
-
-        <div class="grid grid-cols-2 border-t border-pink-100">
-          <div class="px-3 py-2 border-r border-pink-100 text-gray-500">工具链散落、版本漂移</div>
-          <div class="px-3 py-2 text-gray-700">
-            <code class="font-mono text-pink-600">ESLint</code> 格式化、检查与提交钩子
-          </div>
-        </div>
-      </div>
+      <p class="text-sm text-gray-600 leading-relaxed">
+        本地开发和 B 站 Toy 预览使用示例数据。正式 Toy 中，签到和排行榜在登录后读取真实数据。
+      </p>
+      <p class="text-sm text-gray-600 leading-relaxed">
+        使用 Vite 开发与构建，UnoCSS 编写样式，Vitest 测试业务逻辑，ESLint 和 nano-staged 检查代码。
+      </p>
     </div>
 
     <div
       class="w-full px-6 py-6 rounded-2xl bg-white shadow-sm border border-pink-200 flex flex-col gap-3"
     >
       <h3 class="text-base font-bold text-gray-700 flex items-center gap-2">
-        <span class="i-carbon:package text-pink-500 text-lg" />
+        <span aria-hidden="true" class="i-carbon:package text-pink-500 text-lg" />
         bilibili-toy SDK
       </h3>
       <p class="text-sm text-gray-600 leading-relaxed">
-        通过
-        <code class="px-1 py-0.5 rounded bg-pink-50 text-pink-600 text-xs font-mono"
-        >pnpm add bilibili-toy</code
-        >
-        安装，是官方 Toy JS SDK 的薄封装。零运行时依赖、完整 TypeScript 类型、扁平 API 设计，配合
-        Proxy 转发让新增方法自动可用；统一
-        <code class="px-1 py-0.5 rounded bg-pink-50 text-pink-600 text-xs font-mono"
-        >[bilibili-toy]</code
-        >
-        错误前缀便于排查。
+        本项目通过 <code class="text-pink-600">{{ sdkVersionRange }}</code> 版本的 bilibili-toy 调用平台 SDK。
+        下面的示例读取已登录用户的累计签到天数。
       </p>
-
       <pre
         class="text-xs leading-relaxed rounded-xl bg-gray-900 text-gray-100 p-4 overflow-x-auto font-mono"
-      ><code>import { toy, rank, cloud, user } from 'bilibili-toy'
+      ><code>import { cloud, toy } from 'bilibili-toy'
 
 await toy.ready()
-await rank.submit({ score: 100 })
-rank.override('list').mock((req, ctx) => {
-  ctx.store.set('lastList', req)
-  return [{ rank: 1, score: 100, name: req.name }]
-})
-const list = await rank.list()
-await cloud.set({ total: 7 })
-const me = await user.profile()</code></pre>
+const saved = await cloud.get(['ci_total'])
+const checkinDays = saved.ci_total ?? '0'</code></pre>
+      <a
+        href="https://github.com/imba97/bilibili-toy#readme"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="self-start text-sm font-medium text-pink-600 underline underline-offset-2"
+      >SDK 文档</a>
     </div>
 
     <div
       class="w-full px-6 py-6 rounded-2xl bg-white shadow-sm border border-pink-200 flex flex-col gap-3"
     >
       <h3 class="text-base font-bold text-gray-700 flex items-center gap-2">
-        <span class="i-carbon:rocket text-pink-500 text-lg" />
-        一键发布到 Toy 平台
+        <span aria-hidden="true" class="i-carbon:rocket text-pink-500 text-lg" />
+        Toy 发布
       </h3>
-      <ol class="flex flex-col gap-2 text-sm text-gray-600 list-decimal list-inside">
-        <li>
-          <code class="px-1 py-0.5 rounded bg-pink-50 text-pink-600 text-xs font-mono"
-          >npm run toy:publish</code
-          >
-          构建并生成预览地址
-        </li>
-        <li>
-          在浏览器中打开
-          <code class="px-1 py-0.5 rounded bg-pink-50 text-pink-600 text-xs font-mono"
-          >preview_url</code
-          >
-          检查效果
-        </li>
-        <li>
-          确认无误后再次执行并加
-          <code class="px-1 py-0.5 rounded bg-pink-50 text-pink-600 text-xs font-mono">--yes</code>
-          提交
-        </li>
-        <li>
-          后续迭代使用
-          <code class="px-1 py-0.5 rounded bg-pink-50 text-pink-600 text-xs font-mono"
-          >toy update &lt;id&gt;</code
-          >
-          增量更新
-        </li>
-      </ol>
+      <p class="text-sm text-gray-600 leading-relaxed">
+        <strong class="text-gray-700">本地发布</strong> 构建后用 Toy CLI 生成预览，确认效果后提交审核。
+      </p>
+      <p class="text-sm text-gray-600 leading-relaxed">
+        <strong class="text-gray-700">标签发布</strong> 为已有 Toy 配好 GitHub Actions 后，
+        <code class="text-pink-600">pnpm release</code> 推送的
+        <code class="text-pink-600">v*</code> 标签会触发测试、构建并提交更新审核。
+      </p>
+      <a
+        :href="`${REPO_URL}#toy-发布`"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="self-start text-sm font-medium text-pink-600 underline underline-offset-2"
+      >查看发布配置</a>
     </div>
   </section>
 </template>

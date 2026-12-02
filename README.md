@@ -2,213 +2,120 @@
 
 # 🚀 bilibili-toy-starter
 
-**Bilibili Toy 平台脚手架 — Vue 3 Toy 应用，搭配 [`bilibili-toy`](https://github.com/imba97/bilibili-toy) TypeScript SDK。**
+**哔哩哔哩 Toy 平台的 Vue 3 脚手架，附带登录、每日签到和排行榜示例。**
 
 [![GitHub](https://img.shields.io/badge/GitHub-imba97%2Fbilibili--toy--starter-181717?logo=github&logoColor=white)](https://github.com/imba97/bilibili-toy-starter)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Vue 3](https://img.shields.io/badge/Vue-3.5-42b883?logo=vuedotjs&logoColor=white)](https://vuejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![UnoCSS](https://img.shields.io/badge/UnoCSS-Powered-66bf8c?logo=unocss&logoColor=white)](https://unocss.dev/)
-[![pnpm](https://img.shields.io/badge/pnpm-12.4-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
-
-> 开发与构建使用 Vite，测试使用 Vitest。
 
 </div>
 
----
-
 ## 特性
 
-- 🎨 **Vue 3 + UnoCSS** — Composition API、`<script setup>`、原子化 CSS，丝滑开发体验
-- 🛠️ **代码检查** — Antfu ESLint 配置、Vue 类型检查和 nano-staged 提交钩子
-- 📦 **`bilibili-toy` SDK** — 通过 `pnpm add bilibili-toy` 直接安装官方 npm 版本，自带 mock 钩子
-- 🚢 **两阶段 Toy 发布** — `npm run toy:publish` 自动构建 + 创建预览 URL，人工 review 后加 `--yes` 提交
-
----
-
-## 目录
-
-- [🚀 bilibili-toy-starter](#-bilibili-toy-starter)
-  - [特性](#特性)
-  - [目录](#目录)
-  - [仓库目录](#仓库目录)
-  - [快速开始](#快速开始)
-  - [`bilibili-toy` SDK](#bilibili-toy-sdk)
-    - [Mock 覆盖钩子](#mock-覆盖钩子)
-    - [为什么是钩子而不是写死 mock](#为什么是钩子而不是写死-mock)
-    - [核心特性](#核心特性)
-  - [Toy 发布](#toy-发布)
-  - [命令速查](#命令速查)
-  - [编辑规范](#编辑规范)
-  - [常见坑](#常见坑)
-  - [给 AI Agent](#给-ai-agent)
-  - [协议](#协议)
-
----
+- 🔐 **登录与签到**。签到天数保存在当前用户的 Toy 云存储，每日签到后累计并上报排行榜。
+- 🏆 **排行榜**。可在自己的榜单页面隐藏本人条目，隐藏偏好保存在云存储，服务端成绩保留。
+- 🧪 **本地开发与预览**。开发服务器和 B 站 Toy 预览链接使用应用的 mock。正式 Toy 容器使用真实 SDK。
+- 🛠️ **工具链**。Vite 开发和构建，Vue Router 文件路由，UnoCSS 样式，Vitest 测试。Antfu ESLint 和 vue-tsc 负责检查，simple-git-hooks 在提交前调用 nano-staged。
+- 🚀 **发布**。支持本地预览后送审。已有 Toy 可在推送版本标签时由 GitHub Actions 自动提交更新。
 
 ## 仓库目录
 
-```
+```text
 .
-├── src/                     # Vue 3 SPA — Toy 应用本体（页面 / 组件 / composables）
-├── tsconfig.json            # TS 配置（types 里引入 bilibili-toy 的 ToySDK 全局类型）
-├── scripts/                 # 脚本（pack / publish-toy）
-├── public/                  # 静态资源（favicon / cover / icon）
-├── preview/                 # 构建产物快照（玩具卡片预览）
-├── AGENTS.md                # AI Agent 工作流说明
-└── vite.config.ts           # 单文件管理全部工具链配置
+├── src/
+│   ├── pages/                      # 签到、排行榜和关于
+│   ├── components/                 # 登录入口和页面组件
+│   ├── composables/                # 登录、签到和榜单逻辑
+│   └── mock/                       # 应用数据与 SDK mock 处理器
+├── public/                         # Vite 复制到构建产物的静态文件
+├── scripts/                        # 打包、发布预览和钩子状态脚本
+├── .github/workflows/release.yaml  # 版本标签触发 Toy 更新
+├── vite.config.ts                  # Vite、Vue Router 和 UnoCSS 集成
+├── vitest.config.ts                # 单测配置
+├── eslint.config.ts                # ESLint 规则
+└── tsconfig.json                   # TypeScript 和 ToySDK 环境类型
 ```
-
-SDK 库（`bilibili-toy`）已拆出为独立仓库 [`imba97/bilibili-toy`](https://github.com/imba97/bilibili-toy)，
-通过 `pnpm add bilibili-toy` 安装，本仓库不再托管 SDK 源码。
-
----
 
 ## 快速开始
 
+使用 Node.js 22.13 及以上的 22.x、24.x，或 26 及以上。pnpm 版本由 `package.json` 中的 `packageManager` 指定。
+
 ```bash
-# 安装依赖
 pnpm install
-
-# 启动 Toy 开发服务器
-npm run dev               # → http://localhost:5173
-
-# 发布 Toy（两阶段：预览 → 人工确认 → 提交）
-npm run toy:publish       # vite build + toy create（不带 --yes）→ 返回 preview_url
+pnpm dev
 ```
 
-> 打开预览链接，确认无误后重新执行并附带 `--yes` 提交。更新已有 Toy 使用 `pnpm exec esno scripts/publish-toy.ts update <toy-id>`。
+打开 `http://localhost:5173`，点击页面上的登录按钮即可用示例数据体验签到和排行榜。
 
----
+## 开发与预览
 
-## `bilibili-toy` SDK
+`pnpm dev` 和 B 站 Toy 预览链接会启用 `src/mock/` 中的示例数据。开发环境里的签到数据和榜单隐藏偏好保存在浏览器中，刷新后可恢复。
 
-> 官方 Toy JS SDK 的轻量、类型安全封装，自带 **开箱即用的 mock 支持**。
+签到和排行榜在正式 Toy 容器中连接真实平台数据，两个页面都会等用户登录后再读取。
+
+## bilibili-toy SDK
+
+starter 使用 `bilibili-toy@0.2.0` 调用哔哩哔哩 Toy SDK。下面的示例在已登录的正式 Toy 容器中读取本项目的累计签到天数。 [SDK 文档](https://github.com/imba97/bilibili-toy#readme)
 
 ```ts
-import { toy, rank, cloud, user } from 'bilibili-toy'
+import { cloud, toy } from 'bilibili-toy'
 
 await toy.ready()
-await rank.submit({ score: 100 })
-const list = await rank.list()
-const me = await user.profile()
+const saved = await cloud.get(['ci_total'])
+const checkinDays = saved.ci_total ?? '0'
 ```
-
-### Mock 覆盖钩子
-
-> 开发 / 预览模式下完全不发起真实 RPC。开一个开关、注册几个处理器，即可获得数据完整的 UI：
-
-```ts
-import { toy, rank, MOCK_DEFAULT_USER_ID } from 'bilibili-toy'
-import { getMockOthers, MOCK_SELF_AVATAR, MOCK_SELF_NICKNAME } from './data'
-
-toy.enableMock() // namespace 调用全部路由到 mock
-rank.override('list').mock(async (req, ctx) => {
-  const me = { rank: 0, score: ctx.store.cloud.get('ci_total'), mid: MOCK_DEFAULT_USER_ID }
-  return [...getMockOthers(), me].sort((a, b) => b.score - a.score).slice(0, req?.limit ?? 10)
-})
-```
-
-每个处理器接收一个 `MockCtx`，包含：
-
-- `store` — 共享的 `Map` KV 存储，持久化到 `localStorage`
-- `mockUserId` — 当前 mock 用户 mid
-- `delay()` — 可配置延迟，模拟真实 UI loading 状态
-- `log()` — 调试日志输出
-
-`toy.mockEnabled()` 让页面代码可以干净地分支；`toy.resetMock()` 在测试间清空状态。默认行为（空载荷、1×1 PNG 图片响应）确保未注册的能力不会直接报错崩溃。
-
-### 为什么是钩子而不是写死 mock
-
-- **SDK 保持业务无关** — 不内置假用户、排行榜种子或业务数据。
-- **应用保持可移植** — 切到真实联调时只需删掉 `src/mock/`。
-- **调用点无需分支** — `await rank.list()` 在开发和生产环境是同一行代码。
-
-### 核心特性
-
-- 🎯 **零运行时依赖** — 纯 TypeScript
-- 🍃 **扁平 API** — `import { rank, cloud, user } from 'bilibili-toy'`
-- ⚡ **Proxy 动态转发** — 新增 SDK 方法无需改动封装
-- 🔁 **宿主就绪重试** — 对 `toy id not available on host` 竞态透明退避
-- 🛡️ **错误归一化** — 统一 `[bilibili-toy]` 前缀；提供 `isToyHostNotReady` / `isToyError` 用于类型化处理
-
-完整 API 见 [`bilibili-toy` 仓库 README](https://github.com/imba97/bilibili-toy#readme)。
-
----
 
 ## Toy 发布
 
-> **slug 在首次发布后即锁定**，严禁删除重建！
+### 本地预览与提交
 
-创建与更新采用相同的两阶段流程：
+安装官方 Toy CLI 后，运行 `pnpm toy:login` 登录。首次创建可运行 `pnpm toy:publish` 构建并获取预览 URL。更新已有 Toy 时，先在当前终端设置 `TOY_ID` 为目标 ID，再运行以下命令。
 
 ```bash
-# 首次创建
-npm run toy:publish         # vite build + toy create ./dist --json
-# → 检查返回的 preview_url …
-
-# 更新已有 Toy
-pnpm exec esno scripts/publish-toy.ts update <id>  # 构建并生成更新预览
-# → 检查返回的 preview_url …
-
-# 确认无误后重新执行并追加 --yes 提交
+pnpm exec esno scripts/publish-toy.ts update "$TOY_ID"
 ```
 
-> Toy 构建产物会打包 `node_modules/bilibili-toy/dist/index.mjs`，所以
-> `bilibili-toy` 升级后只要 `pnpm install` 拉取新版本即可，无需手动构建 SDK。
+打开返回的 `preview_url` 检查效果。确认后，对同一份 `dist` 再执行对应的 `toy create` 或 `toy update` 命令，并附加 `--yes` 提交审核。 [官方 Toy CLI 文档](https://www.bilibili.com/toy/publish/sdk/cli)
 
----
+### 推送版本标签后自动送审
+
+已有 Toy 可以配置 [发布 workflow](./.github/workflows/release.yaml)。在 GitHub 仓库的 **Settings → Secrets and variables → Actions** 中添加以下配置。
+
+| 名称 | 类型 | 值 |
+| --- | --- | --- |
+| `TOY_ID` | Repository variable | 已有 Toy 的 ID |
+| `TOY_SESSION_TOKEN` | Repository secret | 为同一个 Toy 创建的 Deploy Token |
+
+配置好后运行 `pnpm release`，由 bumpp 提升版本、提交并推送版本标签。CI 只在推送匹配 `v*` 的标签时触发，按锁文件安装依赖、执行测试、构建 `dist`，然后用 Toy CLI v0.8.0 提交更新。作品上线时间取决于 B 站审核。
 
 ## 命令速查
 
-| 命令                              | 作用                            |
-| --------------------------------- | ------------------------------- |
-| `npm run dev`                     | Toy 开发服务器                  |
-| `npm run build`                   | Toy 生产构建                    |
-| `npm run test`                    | Vitest                          |
-| `npm run check`                   | ESLint 和 Vue 类型检查          |
-| `npm run fmt` / `lint` / `staged` | 自动修复、检查或处理暂存文件    |
-| `npm run toy:publish`             | 构建 + `toy create --json`      |
-| `npm run toy:update -- <id>`      | 构建 + `toy update <id> --json` |
-| `npm run toy:mylist`              | 列出当前账号下的 Toy            |
-
-> SDK 自身的版本发布与 CI 详见独立的 [`imba97/bilibili-toy`](https://github.com/imba97/bilibili-toy) 仓库。
-
----
+| 命令 | 作用 |
+| --- | --- |
+| `pnpm dev` | 本地开发服务器，使用 mock 数据 |
+| `pnpm build` | 构建到 `dist/` |
+| `pnpm preview` | 本地预览生产构建 |
+| `pnpm test` | 运行签到、登录和排行榜测试 |
+| `pnpm test:watch` | 监听修改并运行测试 |
+| `pnpm check` | 运行 ESLint 和 Vue 类型检查 |
+| `pnpm lint --fix` | 应用 ESLint 的自动修复 |
+| `pnpm staged` | 对暂存文件运行 ESLint |
+| `pnpm hooks:install` / `pnpm hooks:status` | 安装或查看 pre-commit 钩子 |
+| `pnpm pack:zip` | 构建并打包为 `.bundles/toy-<version>.zip` |
+| `pnpm toy:publish` | 构建并生成首次创建预览 |
+| `pnpm release` | 版本提交和打标签，推送匹配的标签时触发 CI |
 
 ## 编辑规范
 
-| 改什么            | 编辑位置                                                                                |
-| ----------------- | --------------------------------------------------------------------------------------- |
-| **Toy 内容**      | `src/pages/` 和 `src/components/`                                                       |
-| **业务逻辑**      | `src/composables/`                                                                      |
-| **应用专属 mock** | `src/mock/<namespace>.ts`（调用 `xxx.override(key).mock(h)`）                           |
-| **平台 SDK 类型** | `bilibili-toy/src/types/toy-sdk.d.ts`（通过 npm 包的 exports 暴露）                     |
-| **SDK 库本身**    | 改 [`bilibili-toy` 仓库](https://github.com/imba97/bilibili-toy)，本仓库仅消费 npm 版本 |
+| 改什么 | 编辑位置 |
+| --- | --- |
+| Toy 页面与导航 | `src/pages/`、`src/components/` 和 `src/App.vue` |
+| 业务逻辑 | `src/composables/` |
+| 应用专属 mock | `src/mock/` |
+| SDK 封装与平台全局类型 | [bilibili-toy 仓库](https://github.com/imba97/bilibili-toy) |
 
-> **不要做的事**
->
-> - 创建 `toy.yaml` — 发布状态由官方 `toy` CLI 本地历史管理
-> - 修改 `vite.config.ts` 里的 `base: './'` — Toy 页面部署在 `/toy/<slug>/`，必须使用相对资源路径
-
----
-
-## 常见坑
-
-| 症状                 | 原因 / 修复                                                                                                                                        |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **发布后白屏 / 404** | 多半是 `dist/index.html` 出现了绝对路径。检查 `<script src="./assets/...">` 和 `<link href="./assets/...">`。`base: './'` 才是输出相对路径的关键。 |
-| **slug 锁定**        | 首次发布即决定 Toy 的 URL，无法改名。如需重命名只能新建一个 Toy。                                                                                  |
-| **找不到 `vite`**    | 在项目根目录运行 `pnpm install` 安装开发依赖。 |
-| **找不到 `toy`**     | 安装 B 站 Toy CLI；详见 `toy` 技能：`c:\Users\imba97\.agents\skills\toy\SKILL.md`                                                                  |
-
----
-
-## 给 AI Agent
-
-操作本仓库前请先阅读 **[`AGENTS.md`](./AGENTS.md)**。权威流程定义在 `toy` 技能中 — `AGENTS.md` 只摘录与本代码库相关的内容。
-
----
+Toy 页面部署在 `/toy/<slug>/`。Vite 的 `base: './'` 生成相对资源路径，Vue Router 使用 hash 路由以支持直接进入子页。
 
 ## 协议
 
