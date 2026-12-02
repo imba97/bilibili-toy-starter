@@ -24,8 +24,8 @@ export interface MockUser {
 }
 
 /** "我"的头像（开发期间统一使用，方便一眼辨识 mock 数据中的自己） */
-export const MOCK_SELF_AVATAR =
-  'https://p0.hdslb.com/bfs/face/c61af953b4b10d931e70d63e2b571e6e374b1a37.jpg'
+export const MOCK_SELF_AVATAR
+  = 'https://p0.hdslb.com/bfs/face/c61af953b4b10d931e70d63e2b571e6e374b1a37.jpg'
 /** "我"的昵称 */
 export const MOCK_SELF_NICKNAME = 'imba久期'
 /** "我"的个性签名（AuthorProfile.sign 必填，前端未展示但必须存在） */

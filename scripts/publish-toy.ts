@@ -5,7 +5,7 @@
 //
 // IMPORTANT: This script follows the Bilibili Toy skill's two-stage workflow:
 //
-//   1. Run `vp build`.
+//   1. Build with Vite.
 //   2. Run `toy create` (first publish) or `toy update <id>` (existing toy)
 //      WITHOUT `--yes` so it returns a `preview_url`.
 //   3. Print the preview URL and stop.
@@ -23,19 +23,12 @@ import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
+import process from 'node:process'
+import { build } from 'vite'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(here, '..')
 const toyDist = resolve(repoRoot, 'dist')
-
-function run(cmd: string, args: string[], opts: { cwd?: string } = {}): void {
-  const result = spawnSync(cmd, args, {
-    stdio: 'inherit',
-    cwd: opts.cwd ?? repoRoot,
-    env: process.env
-  })
-  if (result.status !== 0) process.exit(result.status ?? 1)
-}
 
 const [, , action, ...rest] = process.argv
 
@@ -51,8 +44,8 @@ if (!action || (action !== 'create' && action !== 'update')) {
 // 通过 `pnpm add bilibili-toy` 安装，使用方拿到的是 npm 上发布的
 // 稳定版本，本地不需要再 `sdk:pack`。Toy 平台打包进 dist 的是
 // `node_modules/bilibili-toy/dist/index.mjs`。
-console.log('\n▸ [1/2] vp build\n')
-run('vp', ['build'])
+console.log('\n▸ [1/2] vite build\n')
+await build({ root: repoRoot })
 
 if (!existsSync(toyDist)) {
   console.error(`Build did not produce ${toyDist}`)
@@ -92,11 +85,11 @@ const toyResult = spawnSync('toy', toyArgs, {
 if (toyResult.status !== 0) process.exit(toyResult.status ?? 1)
 
 const raw = (toyResult.stdout ?? '').toString().trim()
-process.stdout.write(raw + '\n')
+process.stdout.write(`${raw}\n`)
 
 let previewUrl: string | undefined
 try {
-  const json = JSON.parse(raw) as { preview_url?: string; data?: { preview_url?: string } }
+  const json = JSON.parse(raw) as { preview_url?: string, data?: { preview_url?: string } }
   previewUrl = json.preview_url ?? json.data?.preview_url
 } catch (err) {
   console.error('\n✗ Failed to parse toy CLI JSON output:', (err as Error).message)

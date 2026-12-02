@@ -22,7 +22,7 @@ Thumbs.db
 *.log
 npm-debug.log*
 pnpm-debug.log*
-vp-debug.log*
+.eslintcache
 
 # Local Toy CLI records are managed by the official `toy` binary — keep them out of git.
 .toy/

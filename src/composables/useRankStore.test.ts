@@ -10,7 +10,7 @@
 // 注意：useRankStore 的 ref 是模块级单例，所以本文件全程共用一个 store，
 // 靠 beforeEach 清云存储来重置状态（而不是重建 store）。
 
-import { beforeEach, describe, expect, it } from 'vite-plus/test'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { cloud, toy } from 'bilibili-toy'
 import '@/mock'
 import { RANK_HIDE_KEY, useRankStore } from './useRankStore'

@@ -1,5 +1,7 @@
-allowBuilds:
-  esbuild: true
 minimumReleaseAgeExclude:
   - bilibili-toy
   - vite
+
+allowBuilds:
+  esbuild: true
+  simple-git-hooks: true

@@ -204,7 +204,7 @@ const isMe = (entry: ToySDK.RankItem): boolean =>
                 -->
                 <span
                   class="shrink-0 px-1.5 py-0.5 text-xs rounded bg-pink-500 text-white font-medium group-hover/row:hidden [@media(hover:none)]:hidden"
-                  >我</span
+                >我</span
                 >
                 <button
                   type="button"
@@ -217,13 +217,13 @@ const isMe = (entry: ToySDK.RankItem): boolean =>
                   <!-- tooltip：放在图标左侧，避免被卡片 overflow-hidden 裁掉 -->
                   <span
                     class="pointer-events-none absolute right-full top-1/2 -translate-y-1/2 mr-2 px-2 py-1 rounded-md bg-gray-800 text-white text-xs whitespace-nowrap opacity-0 group-hover/tip:opacity-100 group-focus-visible/tip:opacity-100 transition-opacity"
-                    >不上榜</span
+                  >不上榜</span
                   >
                 </button>
               </template>
             </span>
             <span class="text-sm font-semibold text-pink-600 tabular-nums"
-              >{{ entry.score }} 天</span
+            >{{ entry.score }} 天</span
             >
           </li>
         </ul>

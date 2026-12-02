@@ -59,7 +59,7 @@ onBeforeUnmount(() => {
       aria-hidden="true"
       class="absolute inset-0 transition-opacity duration-300 pointer-events-none"
       :class="scrolled ? 'opacity-100 bg-white/60 backdrop-blur-md shadow-sm' : 'opacity-0'"
-    ></div>
+    />
 
     <!-- 实际内容：相对定位，z 高于背景层。h-header 与 App.vue 的 pt-header 共享同一个 spacing token。 -->
     <div class="relative flex items-center h-header px-4 sm:px-6">

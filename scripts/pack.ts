@@ -8,7 +8,7 @@
 //
 // Usage:
 //   esno scripts/pack.ts                 # build must already exist
-//   pnpm pack:zip / npm run pack:zip     # vp build && esno scripts/pack.ts
+//   pnpm pack:zip / npm run pack:zip     # vite build && esno scripts/pack.ts
 //
 // Note: the script name is `pack:zip` (not `pack`) because pnpm ships a
 // built-in `pnpm pack` command that creates a tarball — using `pack` here
@@ -21,6 +21,7 @@
 import { existsSync, mkdirSync, statSync, createWriteStream } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import process from 'node:process'
 import pkg from '../package.json' with { type: 'json' }
 import { ZipArchive } from 'archiver'
 

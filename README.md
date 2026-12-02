@@ -11,7 +11,7 @@
 [![UnoCSS](https://img.shields.io/badge/UnoCSS-Powered-66bf8c?logo=unocss&logoColor=white)](https://unocss.dev/)
 [![pnpm](https://img.shields.io/badge/pnpm-12.4-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
 
-> 工具链由 [vite-plus](https://viteplus.dev/)（`vp` CLI）统一管理。
+> 开发与构建使用 Vite，测试使用 Vitest。
 
 </div>
 
@@ -20,7 +20,7 @@
 ## 特性
 
 - 🎨 **Vue 3 + UnoCSS** — Composition API、`<script setup>`、原子化 CSS，丝滑开发体验
-- 🛠️ **一体化工具链** — `vite-plus`（`vp`）一站式 fmt / lint / check / test / staged / build，无需 `eslint.config.js` / `prettier.config.js`
+- 🛠️ **代码检查** — Antfu ESLint 配置、Vue 类型检查和 nano-staged 提交钩子
 - 📦 **`bilibili-toy` SDK** — 通过 `pnpm add bilibili-toy` 直接安装官方 npm 版本，自带 mock 钩子
 - 🚢 **两阶段 Toy 发布** — `npm run toy:publish` 自动构建 + 创建预览 URL，人工 review 后加 `--yes` 提交
 
@@ -38,7 +38,6 @@
     - [为什么是钩子而不是写死 mock](#为什么是钩子而不是写死-mock)
     - [核心特性](#核心特性)
   - [Toy 发布](#toy-发布)
-  - [发布 npm 库](#发布-npm-库)
   - [命令速查](#命令速查)
   - [编辑规范](#编辑规范)
   - [常见坑](#常见坑)
@@ -75,10 +74,10 @@ pnpm install
 npm run dev               # → http://localhost:5173
 
 # 发布 Toy（两阶段：预览 → 人工确认 → 提交）
-npm run toy:publish       # vp build + toy create（不带 --yes）→ 返回 preview_url
+npm run toy:publish       # vite build + toy create（不带 --yes）→ 返回 preview_url
 ```
 
-> 打开预览链接，确认无误后重新执行并附带 `--yes` 提交。更新已有 Toy 使用 `npm run toy:update -- <toy-id>`。
+> 打开预览链接，确认无误后重新执行并附带 `--yes` 提交。更新已有 Toy 使用 `pnpm exec esno scripts/publish-toy.ts update <toy-id>`。
 
 ---
 
@@ -145,11 +144,11 @@ rank.override('list').mock(async (req, ctx) => {
 
 ```bash
 # 首次创建
-npm run toy:publish         # vp build + toy create ./dist --json   （不带 --yes）
+npm run toy:publish         # vite build + toy create ./dist --json
 # → 检查返回的 preview_url …
 
 # 更新已有 Toy
-npm run toy:update -- <id>  # vp build + toy update <id> ./dist --json （不带 --yes）
+pnpm exec esno scripts/publish-toy.ts update <id>  # 构建并生成更新预览
 # → 检查返回的 preview_url …
 
 # 确认无误后重新执行并追加 --yes 提交
@@ -167,8 +166,8 @@ npm run toy:update -- <id>  # vp build + toy update <id> ./dist --json （不带
 | `npm run dev`                     | Toy 开发服务器                  |
 | `npm run build`                   | Toy 生产构建                    |
 | `npm run test`                    | Vitest                          |
-| `npm run check`                   | 格式化 + Lint + 类型检查        |
-| `npm run fmt` / `lint` / `staged` | 单项检查                        |
+| `npm run check`                   | ESLint 和 Vue 类型检查          |
+| `npm run fmt` / `lint` / `staged` | 自动修复、检查或处理暂存文件    |
 | `npm run toy:publish`             | 构建 + `toy create --json`      |
 | `npm run toy:update -- <id>`      | 构建 + `toy update <id> --json` |
 | `npm run toy:mylist`              | 列出当前账号下的 Toy            |
@@ -189,7 +188,6 @@ npm run toy:update -- <id>  # vp build + toy update <id> ./dist --json （不带
 
 > **不要做的事**
 >
-> - 新增 `eslint`、`prettier` 或 `tsdown.config.ts` — `vp` 已覆盖全部
 > - 创建 `toy.yaml` — 发布状态由官方 `toy` CLI 本地历史管理
 > - 修改 `vite.config.ts` 里的 `base: './'` — Toy 页面部署在 `/toy/<slug>/`，必须使用相对资源路径
 
@@ -201,7 +199,7 @@ npm run toy:update -- <id>  # vp build + toy update <id> ./dist --json （不带
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **发布后白屏 / 404** | 多半是 `dist/index.html` 出现了绝对路径。检查 `<script src="./assets/...">` 和 `<link href="./assets/...">`。`base: './'` 才是输出相对路径的关键。 |
 | **slug 锁定**        | 首次发布即决定 Toy 的 URL，无法改名。如需重命名只能新建一个 Toy。                                                                                  |
-| **找不到 `vp`**      | 全局安装：`irm https://vite.plus/ps1 \| iex`（Windows）或 `curl -fsSL https://vite.plus \| bash`（macOS/Linux）                                    |
+| **找不到 `vite`**    | 在项目根目录运行 `pnpm install` 安装开发依赖。 |
 | **找不到 `toy`**     | 安装 B 站 Toy CLI；详见 `toy` 技能：`c:\Users\imba97\.agents\skills\toy\SKILL.md`                                                                  |
 
 ---

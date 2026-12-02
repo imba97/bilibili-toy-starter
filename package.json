@@ -1,34 +1,40 @@
 {
   "name": "bilibili-toy-starter",
+  "type": "module",
   "version": "1.2.0",
   "private": true,
-  "description": "Bilibili Toy starter — Vue 3 + UnoCSS + TypeScript, engineered with vite-plus",
+  "packageManager": "pnpm@12.25.1",
+  "description": "Bilibili Toy starter with Vue 3, Vite, UnoCSS and TypeScript",
   "homepage": "https://github.com/imba97/bilibili-toy-starter#readme",
-  "bugs": {
-    "url": "https://github.com/imba97/bilibili-toy-starter/issues"
-  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/imba97/bilibili-toy-starter.git"
   },
-  "type": "module",
+  "bugs": {
+    "url": "https://github.com/imba97/bilibili-toy-starter/issues"
+  },
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
+  },
   "scripts": {
-    "dev": "vp dev",
-    "build": "vp build",
-    "preview": "vp preview",
-    "fmt": "vp fmt",
-    "lint": "vp lint",
-    "check": "vp check",
-    "test": "vp test",
-    "staged": "vp staged",
-    "pack:zip": "vp build && esno scripts/pack.ts",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "fmt": "eslint --fix .",
+    "lint": "eslint --cache .",
+    "check": "pnpm run lint && pnpm run typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "staged": "nano-staged",
+    "pack:zip": "vite build && esno scripts/pack.ts",
     "typecheck": "vue-tsc --noEmit -p tsconfig.vue-tsc.json",
-    "hooks:install": "vp config --hooks && vp hooks enable",
-    "hooks:status": "vp hooks status",
+    "prepare": "simple-git-hooks",
+    "hooks:install": "simple-git-hooks",
+    "hooks:status": "esno scripts/hooks-status.ts",
     "toy:login": "toy login",
     "toy:mylist": "toy mylist --json",
-    "toy:publish": "vp build && toy create ./dist --json",
-    "toy:update": "vp build && toy update",
+    "toy:publish": "vite build && toy create ./dist --json",
+    "toy:update": "vite build && toy update",
     "toy:stats": "toy stats",
     "toy:history": "toy history",
     "toy:bind": "toy video bind",
@@ -36,11 +42,12 @@
     "release": "bumpp"
   },
   "dependencies": {
-    "bilibili-toy": "^0.1.12",
+    "bilibili-toy": "^0.2.0",
     "vue": "^3.5.46",
     "vue-router": "^5.6.0"
   },
   "devDependencies": {
+    "@antfu/eslint-config": "^10.0.0",
     "@iconify-json/carbon": "^1.2.30",
     "@iconify-json/ci": "^1.2.4",
     "@iconify-json/svg-spinners": "^1.2.4",
@@ -53,15 +60,21 @@
     "@vue/compiler-sfc": "^3.5.46",
     "archiver": "^8.0.0",
     "bumpp": "^12.3.0",
+    "eslint": "^10.16.0",
     "esno": "^4.8.0",
+    "jiti": "^2.7.0",
+    "nano-staged": "^1.0.2",
+    "simple-git-hooks": "^2.14.0",
     "typescript": "6.0.3",
     "unocss": "^66.13.0",
     "vite": "^8.4.1",
-    "vite-plus": "^1.8.0",
+    "vitest": "^5.1.2",
     "vue-tsc": "^3.3.14"
   },
-  "engines": {
-    "node": ">=20.19.0"
+  "simple-git-hooks": {
+    "pre-commit": "pnpm run staged"
   },
-  "packageManager": "pnpm@12.25.1"
+  "nano-staged": {
+    "*.{js,mjs,cjs,ts,mts,cts,vue,json,jsonc,md,yaml,yml}": "eslint --cache --fix --no-warn-ignored"
+  }
 }

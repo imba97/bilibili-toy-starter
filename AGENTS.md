@@ -8,7 +8,7 @@
 ## Scope
 
 This repo is a **starter** for the Bilibili Toy platform — a Vue 3 SPA built
-by `vp build` and uploaded to `toy create` / `toy update`. It consumes the
+by Vite and uploaded to `toy create` / `toy update`. It consumes the
 [`bilibili-toy`](https://github.com/imba97/bilibili-toy) TypeScript SDK from
 npm; the SDK source no longer lives in this repo.
 
@@ -24,9 +24,9 @@ npm; the SDK source no longer lives in this repo.
   pages will 404.
 - **Don't create `toy.yaml`.** Publishing state lives in the official `toy`
   CLI's local history, not in the repo.
-- **Run `vp check` before committing.** It runs Oxfmt + Oxlint + tsc and is fast.
+- **Run `pnpm check` before committing.** It runs ESLint and vue-tsc.
 - **The SDK is consumed from npm, not built locally.** `npm run toy:publish`
-  and `npm run toy:update` only run `vp build` — they no longer pack the SDK.
+  and `npm run toy:update` build the starter with Vite.
   If you need to change SDK behavior, edit the
   [`bilibili-toy`](https://github.com/imba97/bilibili-toy) repo, cut a release,
   then `pnpm update bilibili-toy` here.
@@ -39,28 +39,27 @@ npm; the SDK source no longer lives in this repo.
 | `npm run build`                           | Build the toy into `dist/`                                 |
 | `npm run pack:zip`                        | Build toy + zip into a downloadable artifact               |
 | `npm run test`                            | Run vitest                                                 |
-| `npm run check`                           | Format + lint + type-check                                 |
-| `npm run fmt` / `lint` / `staged`         | Individual checks                                          |
-| `npm run typecheck`                       | Standalone `vue-tsc --noEmit` (separate from `vp check`)   |
+| `npm run check`                           | Check formatting, lint and Vue types                       |
+| `npm run fmt` / `lint` / `staged`         | Apply fixes, run ESLint or check staged files               |
+| `npm run typecheck`                       | Run `vue-tsc --noEmit`                                     |
 | `npm run hooks:install` / `hooks:status`  | One-shot install + status of git pre-commit hooks          |
 | `npm run toy:mylist`                      | List toys for the logged-in account                        |
 | `npm run toy:login`                       | `toy login` — bind CLI to a B 站 creator account           |
 | `npm run toy:stats`                       | `toy stats` — PV / UV for the current toy                  |
 | `npm run toy:history`                     | `toy history` — past publish / update records              |
 | `npm run toy:bind` / `toy:unbind`         | `toy video bind` / `unbind` — link/unlink a video to a Toy |
-| `npm run toy:publish`                     | `vp build` + `toy create ./dist --json`                    |
-| `npm run toy:update -- <id>`              | `vp build` + `toy update <id> ./dist --json`               |
-| `node scripts/publish-toy.ts create`      | Same as above but with friendlier output                   |
-| `node scripts/publish-toy.ts update <id>` | Same as above but for updates                              |
+| `npm run toy:publish`                     | `vite build` + `toy create ./dist --json`                  |
+| `npm run toy:update -- <id>`              | `vite build` + `toy update <id>`                           |
+| `pnpm exec esno scripts/publish-toy.ts create` | Build and print the preview URL                    |
+| `pnpm exec esno scripts/publish-toy.ts update <id>` | Build and print the update preview URL          |
 
 ### Two-stage publish — which entrypoint?
 
 There are **two** publish entrypoints. Pick by intent, not convenience:
 
-- **`npm run toy:publish` / `toy:update`** — minimal. Just runs `vp build`
-  then `toy create|update ./dist --json`. Stops as soon as the CLI exits.
+- **`npm run toy:publish` / `toy:update`** — build with Vite and invoke the Toy CLI.
   Good for scripted / CI flows where the preview URL is captured downstream.
-- **`node scripts/publish-toy.ts create|update`** — same underlying calls,
+- **`pnpm exec esno scripts/publish-toy.ts create|update`** — same underlying calls,
   plus parses the JSON response and prints a clear `Preview URL:` banner with
   the next-step hint (re-run with `--yes` after human review). **This is the
   one human authors should use** during interactive publish — the two-stage
@@ -83,7 +82,6 @@ human decision echoed back to the CLI manually (see Hard rules above).
   here.
 - Edit `src/composables/`, `src/mock/` for app-specific logic and mock hooks.
 - Do **not** edit anything under `dist/` — it's a build artifact.
-- Do **not** add `eslint`, `prettier`, or `tsdown.config.ts`. `vite-plus`
-  handles all of these through `vite.config.ts`.
-- Do **not** introduce `simple-git-hooks` / `nano-staged` — `vp staged` plus
-  `vp config --hooks` covers the same ground inside the vp toolchain.
+- Use `eslint.config.ts` for formatting and lint rules.
+- simple-git-hooks installs the pre-commit hook that runs nano-staged.
+- Run standalone TypeScript scripts with `esno`.

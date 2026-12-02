@@ -1,35 +1,38 @@
 {
   "compilerOptions": {
     "target": "ES2022",
+    "jsx": "preserve",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "moduleDetection": "force",
+    "useDefineForClassFields": true,
+    "rootDir": ".",
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "moduleDetection": "force",
-    "rootDir": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    },
     "resolveJsonModule": true,
     "types": ["vite/client", "node", "bilibili-toy/types"],
+    "allowImportingTsExtensions": true,
     "strict": true,
+    "noFallthroughCasesInSwitch": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true,
+    "noEmit": true,
     "esModuleInterop": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
-    "useDefineForClassFields": true,
-    "jsx": "preserve",
-    "noEmit": true,
     "skipDefaultLibCheck": true,
-    "skipLibCheck": true,
-    "paths": {
-      "@/*": ["./src/*"]
-    }
+    "skipLibCheck": true
   },
   "include": [
     "src/**/*.ts",
     "src/**/*.d.ts",
     "src/**/*.vue",
     "typed-router.d.ts",
+    "eslint.config.ts",
     "vite.config.ts",
+    "vitest.config.ts",
     "uno.config.ts",
     "scripts/**/*.ts"
   ]

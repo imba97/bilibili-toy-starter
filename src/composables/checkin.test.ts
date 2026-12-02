@@ -1,6 +1,6 @@
 // filepath: src/composables/checkin.test.ts
 
-import { describe, expect, it, vi } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vitest'
 import {
   STORAGE_KEYS,
   applyCheckin,

@@ -10,7 +10,7 @@
 //
 // useLogin 的 ref 是模块级单例：本文件全程共用一个，靠 beforeEach 复位。
 
-import { beforeEach, describe, expect, it } from 'vite-plus/test'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { toy, user } from 'bilibili-toy'
 import '@/mock'
 import { clearLoginMarker, hasLoginMarker, isMockEnv, setLoginMarker } from './session'

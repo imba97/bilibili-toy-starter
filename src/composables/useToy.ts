@@ -68,13 +68,13 @@ export function toErrorMessage(err: unknown): string {
  */
 export function isAuthError(err: unknown): boolean {
   if (
-    err instanceof Error &&
-    /未登录|请先登录|not\s*login|unauthorized|账号未登录/i.test(err.message)
+    err instanceof Error
+    && /未登录|请先登录|not\s*login|unauthorized|账号未登录/i.test(err.message)
   ) {
     return true
   }
   if (typeof err !== 'object' || err === null) return false
-  const e = err as { status?: unknown; code?: unknown; message?: unknown }
+  const e = err as { status?: unknown, code?: unknown, message?: unknown }
   if (e.status === 'unauthorized' || e.status === 'unsupported') return true
   if (typeof e.code === 'number' && (e.code === 401 || e.code === -101)) return true
   return (
@@ -91,9 +91,9 @@ export function isAuthError(err: unknown): boolean {
  */
 export function isUnsupportedAuthError(err: unknown): boolean {
   return (
-    typeof err === 'object' &&
-    err !== null &&
-    (err as { status?: unknown }).status === 'unsupported'
+    typeof err === 'object'
+    && err !== null
+    && (err as { status?: unknown }).status === 'unsupported'
   )
 }
 

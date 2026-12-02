@@ -103,7 +103,7 @@ export async function repairCheckinState(
   raw: Record<string, string>,
   rankScore: number | null,
   write: (writes: Record<string, string>) => Promise<void>
-): Promise<{ state: CheckinState; restored: boolean; ok: boolean }> {
+): Promise<{ state: CheckinState, restored: boolean, ok: boolean }> {
   const state = parseCheckinState(raw)
   if (rankScore === null || !Number.isFinite(rankScore)) {
     return { state, restored: false, ok: false }

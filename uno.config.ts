@@ -13,11 +13,11 @@ import {
 } from 'unocss'
 
 const breakpoints = {
-  xs: '320px',
-  sm: '480px',
-  md: '768px',
-  lg: '1024px',
-  xl: '1280px',
+  'xs': '320px',
+  'sm': '480px',
+  'md': '768px',
+  'lg': '1024px',
+  'xl': '1280px',
   '2xl': '1536px',
   '3xl': '1920px'
 }
@@ -37,7 +37,7 @@ export default defineConfig({
       cdn: 'https://esm.sh/',
       scale: 1.2,
       extraProperties: {
-        display: 'inline-block',
+        'display': 'inline-block',
         'vertical-align': 'text-bottom'
       }
     })

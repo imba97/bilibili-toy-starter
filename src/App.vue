@@ -44,10 +44,10 @@ const navItems = [
       <RouterLink
         v-for="item in navItems"
         :key="item.to"
+        v-slot="{ navigate, isActive }"
         :to="item.to"
         replace
         custom
-        v-slot="{ navigate, isActive }"
       >
         <button
           type="button"

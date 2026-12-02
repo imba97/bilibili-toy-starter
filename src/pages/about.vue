@@ -49,7 +49,7 @@
           <li class="flex items-start gap-1.5">
             <span class="i-carbon:chevron-right text-pink-400 mt-0.5 shrink-0 text-xs" />
             <span
-              ><span class="font-medium text-gray-700">错误归一化</span> · 统一前缀与类型守卫</span
+            ><span class="font-medium text-gray-700">错误归一化</span> · 统一前缀与类型守卫</span
             >
           </li>
           <li class="flex items-start gap-1.5">
@@ -58,12 +58,12 @@
           </li>
           <li class="flex items-start gap-1.5">
             <span class="i-carbon:chevron-right text-pink-400 mt-0.5 shrink-0 text-xs" />
-            <span><span class="font-medium text-gray-700">vite-plus</span> · 一站式 CLI</span>
+            <span><span class="font-medium text-gray-700">Vite + Vitest</span> · 构建与测试</span>
           </li>
           <li class="flex items-start gap-1.5">
             <span class="i-carbon:chevron-right text-pink-400 mt-0.5 shrink-0 text-xs" />
             <span
-              ><span class="font-medium text-gray-700">Toy 容器兼容</span> · 相对路径 + hash</span
+            ><span class="font-medium text-gray-700">Toy 容器兼容</span> · 相对路径 + hash</span
             >
           </li>
         </ul>
@@ -140,7 +140,7 @@
         <div class="grid grid-cols-2 border-t border-pink-100">
           <div class="px-3 py-2 border-r border-pink-100 text-gray-500">工具链散落、版本漂移</div>
           <div class="px-3 py-2 text-gray-700">
-            <code class="font-mono text-pink-600">vp</code> 一站式 fmt / lint / hooks
+            <code class="font-mono text-pink-600">ESLint</code> 格式化、检查与提交钩子
           </div>
         </div>
       </div>
@@ -156,12 +156,12 @@
       <p class="text-sm text-gray-600 leading-relaxed">
         通过
         <code class="px-1 py-0.5 rounded bg-pink-50 text-pink-600 text-xs font-mono"
-          >pnpm add bilibili-toy</code
+        >pnpm add bilibili-toy</code
         >
         安装，是官方 Toy JS SDK 的薄封装。零运行时依赖、完整 TypeScript 类型、扁平 API 设计，配合
         Proxy 转发让新增方法自动可用；统一
         <code class="px-1 py-0.5 rounded bg-pink-50 text-pink-600 text-xs font-mono"
-          >[bilibili-toy]</code
+        >[bilibili-toy]</code
         >
         错误前缀便于排查。
       </p>
@@ -191,14 +191,14 @@ const me = await user.profile()</code></pre>
       <ol class="flex flex-col gap-2 text-sm text-gray-600 list-decimal list-inside">
         <li>
           <code class="px-1 py-0.5 rounded bg-pink-50 text-pink-600 text-xs font-mono"
-            >npm run toy:publish</code
+          >npm run toy:publish</code
           >
           构建并生成预览地址
         </li>
         <li>
           在浏览器中打开
           <code class="px-1 py-0.5 rounded bg-pink-50 text-pink-600 text-xs font-mono"
-            >preview_url</code
+          >preview_url</code
           >
           检查效果
         </li>
@@ -210,7 +210,7 @@ const me = await user.profile()</code></pre>
         <li>
           后续迭代使用
           <code class="px-1 py-0.5 rounded bg-pink-50 text-pink-600 text-xs font-mono"
-            >toy update &lt;id&gt;</code
+          >toy update &lt;id&gt;</code
           >
           增量更新
         </li>
