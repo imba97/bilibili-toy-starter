@@ -32,11 +32,15 @@ const sdkVersionRange = dependencies['bilibili-toy']
       <ul class="flex flex-col gap-2 text-sm text-gray-600">
         <li class="flex items-start gap-2">
           <span aria-hidden="true" class="i-carbon:checkbox-checked-filled text-pink-500 mt-0.5 shrink-0" />
-          <span><strong class="text-gray-700">每日签到</strong> 登录后累计签到天数，保存到自己的 Toy 云存储。</span>
+          <span><strong class="text-gray-700">每日签到</strong> 登录后查看 B 站等级，签到天数保存在自己的 Toy 云存储。</span>
         </li>
         <li class="flex items-start gap-2">
           <span aria-hidden="true" class="i-carbon:trophy text-pink-500 mt-0.5 shrink-0" />
-          <span><strong class="text-gray-700">排行榜</strong> 查看累计签到排名，也可以在自己的榜单页面隐藏本人条目，服务端成绩保留。</span>
+          <span><strong class="text-gray-700">排行榜</strong> 查看参与人数和累计签到排名，可以在自己的页面隐藏本人条目。</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span aria-hidden="true" class="i-carbon:share text-pink-500 mt-0.5 shrink-0" />
+          <span><strong class="text-gray-700">分享成绩</strong> 当天签到后可分享签到图，图片只展示日期和累计天数。</span>
         </li>
       </ul>
     </div>

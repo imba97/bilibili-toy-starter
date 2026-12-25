@@ -29,6 +29,7 @@
 // 与 src/pages/* / src/mock/* 一致。`bilibili-toy` 包本身没有 export ToySDK。
 
 import { computed, ref } from 'vue'
+import { toy } from 'bilibili-toy'
 import { cloud, rank, user } from '@/mock'
 import { initToy, toErrorMessage } from './useToy'
 
@@ -48,6 +49,8 @@ export const RANK_HIDE_KEY = 'ci_hide_rank'
  *   - 单 SPA 实例里这是想要的：App.vue load() 一次，所有页共享。
  */
 const list = ref<ToySDK.RankItem[]>([])
+// 旧宿主只返回榜单切片，无法由列表长度推断实际参与人数。
+const participantCount = ref<number | null>(null)
 const myRank = ref<ToySDK.MyRankResp | null>(null)
 const me = ref<ToySDK.UserProfileResp | null>(null)
 
@@ -107,8 +110,22 @@ const visibleList = computed(() => {
     .map((e: ToySDK.RankItem, i: number) => ({ ...e, rank: i + 1 }))
 })
 
+async function readLeaderboard() {
+  // 旧 SDK 可能没有方法，新 SDK 连接旧宿主时也可能在调用后才报告 unsupported。
+  if (toy.mockEnabled() || typeof (await toy.ready()).getRankInfo === 'function') {
+    try {
+      return await rank.info()
+    } catch (error) {
+      if (!error || typeof error !== 'object' || !('type' in error) || error.type !== 'unsupported') {
+        throw error
+      }
+    }
+  }
+  return { list: await rank.list(), total: null }
+}
+
 /**
- * 首次加载或重新拉取榜单。list / me / myRank 三路并行；任一失败抛错由调用方决定
+ * 首次加载或重新拉取榜单。榜单、个人排名、资料和偏好并行读取，由调用方决定
  * 是否展示。`initToy` 必须在调用前确保 toy 已 ready（mock 模式下是 no-op）。
  *
  * 并发策略：不去互斥排队，而是用 runId 让旧调用"无害化" —— 首次挂载与手动刷新
@@ -120,23 +137,23 @@ async function load(): Promise<void> {
   errorMessage.value = ''
   try {
     await initToy()
-    // rank.list / rank.me / user.profile 的 Resp 类型由 bilibili-toy dist 签名保证，
-    // 无需任何断言；profile 失败回退到 null 不阻塞榜单展示 —— 与 rank.vue 保持一致
-    const [rankList, mine, profile, flags] = await Promise.all([
-      rank.list(),
+    const [board, mine, profile, flags] = await Promise.all([
+      readLeaderboard(),
       rank.me(),
       user.profile().catch((): ToySDK.UserProfileResp | null => null),
       // 「不上榜」偏好读取失败不阻塞榜单展示（读不到就按正常上榜渲染）
       cloud.get([RANK_HIDE_KEY]).catch((): Record<string, string> => ({}))
     ])
     if (myRun !== runId) return // 更新的 load() 已经盖过我了，写结果反而会回滚
-    list.value = rankList
+    list.value = board.list
+    participantCount.value = board.total
     myRank.value = mine
     me.value = profile
     hiddenFromRank.value = flags[RANK_HIDE_KEY] === '1'
     hasLoaded.value = true
   } catch (err) {
     if (myRun !== runId) return
+    participantCount.value = null
     errorMessage.value = toErrorMessage(err)
     throw err
   } finally {
@@ -232,6 +249,7 @@ export function useRankStore() {
      * 需要真实榜单数据（含我自己）的逻辑留在 store 内部。
      */
     visibleList,
+    participantCount,
     myRank,
     me,
     hiddenFromRank,

@@ -192,7 +192,7 @@ describe('登录态跨刷新保持', () => {
     expect(login.isPending.value).toBe(false)
   })
 
-  it('mock 环境（dev / preview）下有标记即放行，不再重复弹授权', async () => {
+  it('mock 环境刷新后恢复用户昵称和等级', async () => {
     // vitest 跑在 Vite dev 下，与 main.ts 的 enableMock 判据一致
     expect(isMockEnv()).toBe(true)
     setLoginMarker()
@@ -200,6 +200,8 @@ describe('登录态跨刷新保持', () => {
     const ok = await login.bootSession()
 
     expect(ok).toBe(true)
+    expect(login.profile.value?.nickname).toBeTruthy()
+    expect(login.profile.value?.level).toBe(5)
     expect(login.isLoggedIn.value).toBe(true)
     expect(login.error.value).toBe('')
   })

@@ -95,7 +95,7 @@ onMounted(() => {
       </p>
 
       <p class="text-xs text-gray-400 leading-relaxed">
-        登录会由 B 站弹出「获取昵称、头像」确认框，仅用于本 Toy 内展示与关联数据
+        首次登录时，B 站会请求授权读取昵称、头像和账号等级，用于本 Toy 内展示与关联数据。
       </p>
     </div>
   </section>

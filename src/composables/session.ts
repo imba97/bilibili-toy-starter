@@ -14,13 +14,7 @@
 //
 // 标记本身只存 '1'，不含任何用户信息或凭证。
 //
-// 为什么 dev / preview 额外「直接放行」：
-//   - main.ts 在 `import.meta.env.DEV || /toy/preview/` 时调用 toy.enableMock()，
-//     mock 会返回一份假用户资料 —— 于是「登录」在本地环境里永远成功，
-//     但刷新后又回到未登录，本地开发每次都要点一下，纯粹是噪音。
-//   - 这两个环境本来就不具备真实登录语义（preview host 故意不注入 toy id，
-//     业务能力全部 reject），所以有标记即视为已登录是安全的。
-//   - 正式发布（/toy/<slug>/）不会命中此分支：仍然老老实实调 user.profile() 复核。
+// 有标记时由 useLogin 重新读取用户资料。开发和预览使用本地 mock，正式环境由宿主复核。
 
 /** 登录成功标记的 storage key（本模块私有 —— 外部只通过下面的读写函数打交道） */
 const LOGIN_MARKER_KEY = 'toy:logged-in'

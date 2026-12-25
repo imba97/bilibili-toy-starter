@@ -13,9 +13,10 @@ import { createApp } from 'vue'
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { routes, handleHotUpdate } from 'vue-router/auto-routes'
 import { toy } from 'bilibili-toy'
+import { isMockEnv } from '@/composables/session'
 // 业务侧 mock handler 顶层静态 import —— 各文件 (mock/rank.ts 等) 顶层执行
 // `rank.override(key).mock(h)`，把 handler 挂到 SDK builder 的 _mock 槽位。
-// 这里必须放在 `if (DEV || isPreviewUrl)` 块之前：
+// 这里必须放在 `if (isMockEnv())` 块之前：
 //   1. ESM 静态 import 必须是顶层语法（TS1232），不能在 if 块内。
 //   2. ESM 顶层 import 是同步求值，副作用在 import 完成时已就位 —— 不会发生
 //      "首次 namespace 调用时 mock chunk 还没加载完"的竞态（动态 import 才会拆 chunk）。
@@ -33,8 +34,7 @@ import App from './App.vue'
 // SDK 业务能力（getCloudStorage / getRankList / getMyRank 等）会全部 reject，
 // 因此 preview 也走 mock，让页面能展示完整业务效果。正式发布（/toy/<slug>/）
 // 不会命中此分支，走真实 SDK。
-const isPreviewUrl = typeof location !== 'undefined' && location.pathname.includes('/toy/preview/')
-if (import.meta.env.DEV || isPreviewUrl) {
+if (isMockEnv()) {
   toy.enableMock()
 }
 

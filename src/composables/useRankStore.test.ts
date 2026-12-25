@@ -10,7 +10,7 @@
 // 注意：useRankStore 的 ref 是模块级单例，所以本文件全程共用一个 store，
 // 靠 beforeEach 清云存储来重置状态（而不是重建 store）。
 
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cloud, rank, toy } from 'bilibili-toy'
 import '@/mock'
 import { RANK_HIDE_KEY, useRankStore } from './useRankStore'
@@ -20,6 +20,48 @@ import { RANK_HIDE_KEY, useRankStore } from './useRankStore'
 const store = useRankStore()
 /** mock 其他人池最低分 17；25 分能让我排进前 10，方便断言「我在榜上」 */
 const MY_SCORE = 25
+
+describe('排行榜参与人数', () => {
+  beforeEach(() => {
+    toy.resetMock()
+    toy.enableMock({ latencyMs: 0 })
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('榜外签到也计入参与人数，列表长度仍受 limit 限制', async () => {
+    const before = await rank.info({ limit: 1 })
+    await rank.submit({ score: 1 })
+    const after = await rank.info({ limit: 1 })
+    expect(after.list).toEqual(await rank.list({ limit: 1 }))
+    expect(after.list).toHaveLength(1)
+    expect(after.total).toBe(before.total + 1)
+    await store.load()
+    expect(store.participantCount.value).toBe(after.total)
+    expect(store.participantCount.value).toBeGreaterThan(store.list.value.length)
+  })
+
+  it('空榜显示 0，宿主不支持人数时回退列表并清除旧人数', async () => {
+    const info = vi.spyOn(rank, 'info')
+    info.mockResolvedValueOnce({ list: [], total: 0 })
+    await store.load()
+    expect(store.participantCount.value).toBe(0)
+    info.mockRejectedValueOnce({ type: 'unsupported' })
+    await store.load()
+    expect(store.participantCount.value).toBeNull()
+    expect(store.list.value).toEqual(await rank.list())
+  })
+
+  it('普通请求错误仍交给页面展示，不追加请求', async () => {
+    const error = new Error('network')
+    vi.spyOn(rank, 'info').mockRejectedValueOnce(error)
+    const list = vi.spyOn(rank, 'list')
+    await expect(store.load()).rejects.toBe(error)
+    expect(list).not.toHaveBeenCalled()
+  })
+})
 
 describe('useRankStore 「不上榜」', () => {
   beforeEach(async () => {
@@ -38,8 +80,10 @@ describe('useRankStore 「不上榜」', () => {
 
   it('点「不上榜」：写云存储、可见榜里没有我、原始榜不动', async () => {
     const before = store.list.value.length
+    const total = store.participantCount.value
     await store.setHiddenFromRank(true)
 
+    expect(store.participantCount.value).toBe(total)
     expect(store.hiddenFromRank.value).toBe(true)
     expect(await cloud.get([RANK_HIDE_KEY])).toEqual({ [RANK_HIDE_KEY]: '1' })
     // 原始 list 保持服务端真值（含我），只有渲染用的 visibleList 少了我这一行

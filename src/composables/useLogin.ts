@@ -21,14 +21,14 @@
 //
 // 跨刷新保持登录（bug 修复）：登录成功写一个 localStorage 标记（见 session.ts）。
 // 下次进页面若看到标记，bootSession() 会**静默**复核一次：
-//   - mock 环境（dev / preview）：直接判定已登录，本地开发不用每次点；
+//   - mock 环境（dev / preview）：从本地 mock 恢复昵称、头像和等级；
 //   - 正式环境：调一次 user.profile()。用户已授权过时平台会复用授权、不弹窗；
 //     若复核结果显示未登录，就安静地回到引导卡片（不把「未登录」当错误弹给用户）。
 
 import { computed, ref } from 'vue'
 import { isDeniedError } from 'bilibili-toy'
 import { user } from '@/mock'
-import { clearLoginMarker, hasLoginMarker, isMockEnv, setLoginMarker } from './session'
+import { clearLoginMarker, hasLoginMarker, setLoginMarker } from './session'
 import { initToy, isAuthError, isUnsupportedAuthError, toErrorMessage } from './useToy'
 
 /** 登录态四态取值（本模块内部使用；外部只消费派生的布尔量） */
@@ -90,7 +90,7 @@ async function login(): Promise<boolean> {
  *
  * 三种情况：
  *   a) 没有登录标记 → 直接 logged-out（零请求，展示引导卡片）
- *   b) 有标记 + mock 环境 → 直接 logged-in（本地开发不必每次点登录）
+ *   b) 有标记 + mock 环境 → 从本地 mock 恢复资料
  *   c) 有标记 + 正式环境 → 静默调 user.profile() 复核
  *
  * 情况 c 为什么安全：这份标记只可能是「本 Toy 里用户已经同意过数据确认」之后写的，
@@ -103,10 +103,6 @@ function bootSession(): Promise<boolean> {
     if (!hasLoginMarker()) {
       status.value = 'logged-out'
       return false
-    }
-    if (isMockEnv()) {
-      status.value = 'logged-in'
-      return true
     }
     status.value = 'checking'
     try {

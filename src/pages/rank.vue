@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // filepath: src/pages/rank.vue
 //
-// 排行榜页：getRankList 进页面拉一次 + 手动刷新；getMyRank 展示我的名次。
+// 排行榜页：getRankInfo 读取榜单及参与人数，旧宿主回退到 getRankList。
 // 不轮询（§7-3）——刷新只由用户手动触发。
 //
 // 登录：getMyRank / 榜单里的「我」都要求已登录，所以整页套在 <LoginGate> 里。
@@ -16,6 +16,8 @@
 
 import { ref, watch } from 'vue'
 import LoginGate from '@/components/LoginGate.vue'
+import UserAvatar from '@/components/UserAvatar.vue'
+import UserLevel from '@/components/UserLevel.vue'
 import { useLogin } from '@/composables/useLogin'
 import { useRankStore } from '@/composables/useRankStore'
 import { isAuthError, toErrorMessage } from '@/composables/useToy'
@@ -26,6 +28,7 @@ import { isAuthError, toErrorMessage } from '@/composables/useToy'
 const rankStore = useRankStore()
 const { isLoggedIn, markLoggedOut } = useLogin()
 const list = rankStore.visibleList
+const participantCount = rankStore.participantCount
 const myRank = rankStore.myRank
 const me = rankStore.me
 const hiddenFromRank = rankStore.hiddenFromRank
@@ -106,11 +109,16 @@ const isMe = (entry: ToySDK.RankItem): boolean =>
     description="排行榜需要你的登录态来标记「我」的名次并参与上榜"
   >
     <section class="w-full max-w-sm flex flex-col gap-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold text-gray-700">签到排行榜</h2>
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-baseline gap-x-2">
+          <h2 class="text-lg font-bold text-gray-700">签到排行榜</h2>
+          <span v-if="participantCount !== null" class="text-xs text-gray-500 tabular-nums">
+            共 {{ participantCount }} 人参与
+          </span>
+        </div>
         <button
           type="button"
-          class="px-3 py-1.5 rounded-full text-sm bg-white border border-pink-200 text-gray-600 hover:text-pink-500 transition inline-flex items-center gap-1.5 disabled:opacity-50"
+          class="shrink-0 px-3 py-1.5 rounded-full text-sm bg-white border border-pink-200 text-gray-600 hover:text-pink-500 transition inline-flex items-center gap-1.5 disabled:opacity-50"
           :disabled="refreshing || loading"
           @click="refresh"
         >
@@ -140,17 +148,12 @@ const isMe = (entry: ToySDK.RankItem): boolean =>
 
       <div
         v-else-if="myRank && myRank.ranked"
-        class="px-4 py-3 rounded-xl bg-pink-500 text-white flex items-center justify-between shadow-sm"
+        class="px-4 py-3 rounded-xl bg-pink-500 text-white flex items-center justify-between gap-2 shadow-sm"
       >
         <span class="flex items-center gap-2 min-w-0">
-          <img
-            v-if="me?.avatar"
-            :src="me.avatar"
-            :alt="me.nickname"
-            class="w-7 h-7 rounded-full shrink-0"
-            referrerpolicy="no-referrer"
-          />
+          <UserAvatar :src="me?.avatar" class="w-7 h-7" />
           <span class="text-sm truncate">{{ me?.nickname ?? '我' }}</span>
+          <UserLevel :level="me?.level" />
         </span>
         <span class="font-bold shrink-0">第 {{ myRank.rank }} 名 · {{ myRank.score }} 天</span>
       </div>
@@ -187,13 +190,7 @@ const isMe = (entry: ToySDK.RankItem): boolean =>
               />
               <span v-else class="text-sm text-gray-400 tabular-nums">{{ entry.rank }}</span>
             </span>
-            <img
-              v-if="entry.avatar"
-              :src="entry.avatar"
-              :alt="entry.nickname"
-              class="w-6 h-6 rounded-full"
-              referrerpolicy="no-referrer"
-            />
+            <UserAvatar :src="entry.avatar" class="w-6 h-6" />
             <span class="flex-1 min-w-0 flex items-center gap-1 text-sm text-gray-700">
               <span class="truncate">{{ isMe(entry) && me ? me.nickname : entry.nickname }}</span>
               <template v-if="isMe(entry)">

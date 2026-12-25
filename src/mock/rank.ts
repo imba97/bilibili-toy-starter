@@ -154,14 +154,14 @@ rank.override('submit').mock((req, ctx) => {
   return { score: next }
 })
 
-/**
- * getRankList mock：按服务端权威返回前 limit 名，「我」排不进就不出现。
- */
-rank.override('list').mock((req, ctx) => {
-  const limit = req?.limit ?? 10
-  const myScore = highScore(req?.board ?? 1, ctx.store.cloud)
-  return toRankItems(sortRank(myScore), limit)
-})
+/** 参与人数在截取前 N 名之前统计，包含已签到但排在榜单切片外的用户。 */
+function rankInfo(req: ToySDK.RankListReq | undefined, cloud: Map<string, string>): ToySDK.RankInfoResp {
+  const sorted = sortRank(highScore(req?.board ?? 1, cloud))
+  return { list: toRankItems(sorted, req?.limit ?? 10), total: sorted.length }
+}
+
+rank.override('info').mock((req, ctx) => rankInfo(req, ctx.store.cloud))
+rank.override('list').mock((req, ctx) => rankInfo(req, ctx.store.cloud).list)
 
 /**
  * getMyRank mock：

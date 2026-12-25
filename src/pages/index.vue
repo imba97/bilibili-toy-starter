@@ -18,6 +18,9 @@ import { ref, watch } from 'vue'
 import { isDeniedError } from 'bilibili-toy'
 import { rank, cloud, user } from '@/mock'
 import LoginGate from '@/components/LoginGate.vue'
+import UserAvatar from '@/components/UserAvatar.vue'
+import UserLevel from '@/components/UserLevel.vue'
+import CheckinShare from '@/components/CheckinShare.vue'
 import { initToy, isAuthError, toErrorMessage } from '@/composables/useToy'
 import { useLogin } from '@/composables/useLogin'
 import { useRankStore } from '@/composables/useRankStore'
@@ -214,16 +217,10 @@ async function checkin() {
         </template>
 
         <template v-else>
-          <div v-if="userProfile" class="flex items-center gap-2">
-            <img
-              v-if="userProfile.avatar"
-              :src="userProfile.avatar"
-              :alt="userProfile.nickname"
-              class="w-8 h-8 rounded-full"
-              referrerpolicy="no-referrer"
-            />
-            <span v-else class="i-carbon:user-avatar-filled text-2xl text-gray-300" />
-            <span class="text-sm text-gray-600 font-medium">{{ userProfile.nickname }}</span>
+          <div v-if="userProfile" class="max-w-full flex items-center gap-2">
+            <UserAvatar :src="userProfile.avatar" class="w-8 h-8" />
+            <span class="text-sm text-gray-600 font-medium truncate">{{ userProfile.nickname }}</span>
+            <UserLevel :level="userProfile.level" />
           </div>
 
           <button
@@ -268,6 +265,11 @@ async function checkin() {
           >
             {{ message }}
           </p>
+          <CheckinShare
+            v-if="!submitting && state.total > 0 && state.lastDate === today()"
+            :total="state.total"
+            :date="state.lastDate"
+          />
         </template>
       </div>
 

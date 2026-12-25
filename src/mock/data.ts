@@ -100,12 +100,14 @@ export function buildMockUserProfile(mid: number): ToySDK.UserProfileResp {
     return {
       nickname: MOCK_SELF_NICKNAME,
       avatar: MOCK_SELF_AVATAR,
+      level: 5,
       toyOpenId: `mock_open_${mid}`
     }
   }
   return {
     nickname: NICKNAMES[mid % NICKNAMES.length],
     avatar: avatarFor(mid),
+    level: mid % 7,
     toyOpenId: `mock_open_${mid}`
   }
 }
