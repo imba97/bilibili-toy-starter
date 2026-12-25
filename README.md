@@ -56,7 +56,7 @@ pnpm dev
 
 ## bilibili-toy SDK
 
-starter 使用 `bilibili-toy@0.2.0` 调用哔哩哔哩 Toy SDK。下面的示例在已登录的正式 Toy 容器中读取本项目的累计签到天数。 [SDK 文档](https://github.com/imba97/bilibili-toy#readme)
+starter 使用 `bilibili-toy@0.3.0` 调用哔哩哔哩 Toy SDK。下面的示例在已登录的正式 Toy 容器中读取本项目的累计签到天数。 [SDK 文档](https://github.com/imba97/bilibili-toy#readme)
 
 ```ts
 import { cloud, toy } from 'bilibili-toy'
@@ -70,10 +70,10 @@ const checkinDays = saved.ci_total ?? '0'
 
 ### 本地预览与提交
 
-安装官方 Toy CLI 后，运行 `pnpm toy:login` 登录。首次创建可运行 `pnpm toy:publish` 构建并获取预览 URL。更新已有 Toy 时，先在当前终端设置 `TOY_ID` 为目标 ID，再运行以下命令。
+安装官方 Toy CLI 后，运行 `pnpm toy:login` 登录。已安装旧版的用户可用 `toy upgrade` 更新。首次创建可运行 `pnpm toy:publish` 构建并获取预览 URL。更新已有 Toy 时，先在当前终端设置 `TOY_ID` 为目标 ID，再运行以下命令。
 
 ```bash
-pnpm exec esno scripts/publish-toy.ts update "$TOY_ID"
+pnpm toy:update "$TOY_ID"
 ```
 
 打开返回的 `preview_url` 检查效果。确认后，对同一份 `dist` 再执行对应的 `toy create` 或 `toy update` 命令，并附加 `--yes` 提交审核。 [官方 Toy CLI 文档](https://www.bilibili.com/toy/publish/sdk/cli)
@@ -87,7 +87,9 @@ pnpm exec esno scripts/publish-toy.ts update "$TOY_ID"
 | `TOY_ID` | Repository secret | 已有 Toy 的 ID |
 | `TOY_SESSION_TOKEN` | Repository secret | 为同一个 Toy 创建的 Deploy Token |
 
-配置好后运行 `pnpm release`，由 bumpp 提升版本、提交并推送版本标签。CI 只在推送匹配 `v*` 的标签时触发，按锁文件安装依赖、执行测试、构建 `dist`，然后用 Toy CLI v0.8.0 提交更新。作品上线时间取决于 B 站审核。
+登录后用 `toy token create <toy-id>` 创建 Deploy Token，保存到上面的 `TOY_SESSION_TOKEN`。默认有效期为 30 天，到期前请更换。
+
+配置好后运行 `pnpm release`，由 bumpp 提升版本、提交并推送版本标签。CI 只在推送匹配 `v*` 的标签时触发，按锁文件安装依赖、执行测试、构建 `dist`，然后用 Toy CLI v0.9.2 提交更新。作品上线时间取决于 B 站审核。
 
 ## 命令速查
 
@@ -104,6 +106,7 @@ pnpm exec esno scripts/publish-toy.ts update "$TOY_ID"
 | `pnpm hooks:install` / `pnpm hooks:status` | 安装或查看 pre-commit 钩子 |
 | `pnpm pack:zip` | 构建并打包为 `.bundles/toy-<version>.zip` |
 | `pnpm toy:publish` | 构建并生成首次创建预览 |
+| `pnpm toy:update <id>` | 构建并生成已有 Toy 的更新预览 |
 | `pnpm release` | 版本提交和打标签，推送匹配的标签时触发 CI |
 
 ## 编辑规范

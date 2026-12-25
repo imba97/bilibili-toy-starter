@@ -51,11 +51,8 @@ export function toErrorMessage(err: unknown): string {
 /**
  * 「这次调用是未登录导致的」判定 —— 登录门卫（LoginGate）唯一依赖的判据。
  *
- * 为什么不能只用 `isDeniedError`：数据类能力用 `status: 'unauthorized'` 表达未登录，
- * 但云存储 / 排行榜这类「失败即 reject」的能力，host 是直接抛 Error 的，错误形态是
- * `[ToySDK] cloud storage request failed: 未登录` —— 既没有 `status` 字段，也没有稳定的
- * 错误码。`isDeniedError(err)` 只看 `status`，会漏判这类错误，于是页面上就冒出
- * 「读取签到数据失败：未登录」这种红灯。
+ * SDK 会用 type 区分未登录和拒绝授权。拒绝云存档授权不代表登录失效。
+ * 旧宿主还可能只返回状态、错误码或一条「未登录」文本。
  *
  * 判定口径（命中任一即认为需要先登录）：
  *   1. `status === 'unauthorized'` —— SDK 数据类能力的标准形态
@@ -67,14 +64,10 @@ export function toErrorMessage(err: unknown): string {
  *      决定「展示登录卡片」还是「展示报错」** —— 判错的后果是降级体验，不是数据损坏。
  */
 export function isAuthError(err: unknown): boolean {
-  if (
-    err instanceof Error
-    && /未登录|请先登录|not\s*login|unauthorized|账号未登录/i.test(err.message)
-  ) {
-    return true
-  }
   if (typeof err !== 'object' || err === null) return false
-  const e = err as { status?: unknown, code?: unknown, message?: unknown }
+  const e = err as { type?: unknown, status?: unknown, code?: unknown, message?: unknown }
+  if (e.type === 'user_denied') return false
+  if (e.type === 'not_logged_in') return true
   if (e.status === 'unauthorized' || e.status === 'unsupported') return true
   if (typeof e.code === 'number' && (e.code === 401 || e.code === -101)) return true
   return (
@@ -86,14 +79,14 @@ export function isAuthError(err: unknown): boolean {
  * 「当前环境根本没登录入口」—— 端外手机浏览器：SDK 会先引导打开 B 站 App。
  * 这时给「点登录」按钮是骗人的，文案要换成「请在 B 站 App 内打开」。
  *
- * 注意只认 SDK 的 `status` 字段：靠 message 里出现 "unsupported" 来猜太脆，
- * 而且真在 App 内运行时不会是这个分支。
+ * 只在调用用户资料接口时判断，其他能力也可能独立返回 unsupported。
  */
 export function isUnsupportedAuthError(err: unknown): boolean {
   return (
     typeof err === 'object'
     && err !== null
-    && (err as { status?: unknown }).status === 'unsupported'
+    && (('type' in err && err.type === 'unsupported')
+      || ('status' in err && err.status === 'unsupported'))
   )
 }
 

@@ -35,7 +35,7 @@ jobs:
 
       - name: Install Toy CLI
         env:
-          VERSION: v0.8.0
+          VERSION: v0.9.2
         run: |
           installer="$RUNNER_TEMP/install-toy.sh"
           bin_dir="$RUNNER_TEMP/toy-cli"

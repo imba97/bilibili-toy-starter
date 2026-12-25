@@ -70,17 +70,13 @@ async function login(): Promise<boolean> {
       status.value = 'logged-in'
       return true
     } catch (err) {
-      const wasDenied = isDeniedError(err)
-      const unsupported = isUnsupportedAuthError(err)
-      const message = toErrorMessage(err)
       markLoggedOut()
-      if (isAuthError(err)) {
-        // 「还没登录」不是错误状态，是待引导状态：error 留空，卡片安静地展示
-        denied.value = wasDenied
-        error.value = unsupported ? '当前环境无法登录，请在 B 站 App 内打开' : ''
-        return false
+      if (isUnsupportedAuthError(err)) {
+        error.value = '当前环境无法登录，请在 B 站 App 内打开'
+      } else if (!isAuthError(err)) {
+        denied.value = isDeniedError(err)
+        error.value = denied.value ? '未授权用户资料，可重新点击登录' : toErrorMessage(err)
       }
-      error.value = message
       return false
     } finally {
       inflight = null
@@ -124,7 +120,9 @@ function bootSession(): Promise<boolean> {
       // 包括 denied：授权过但这次没拿到资料 —— 不再自动弹窗打扰，
       // 由页面里的「授权用户信息」按钮承担重新授权
       markLoggedOut()
-      if (!isAuthError(err)) error.value = toErrorMessage(err)
+      if (!isAuthError(err) && !isDeniedError(err) && !isUnsupportedAuthError(err)) {
+        error.value = toErrorMessage(err)
+      }
       return false
     }
   })()

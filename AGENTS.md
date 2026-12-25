@@ -49,7 +49,7 @@ npm; the SDK source no longer lives in this repo.
 | `npm run toy:history`                     | `toy history` — past publish / update records              |
 | `npm run toy:bind` / `toy:unbind`         | `toy video bind` / `unbind` — link/unlink a video to a Toy |
 | `npm run toy:publish`                     | `vite build` + `toy create ./dist --json`                  |
-| `npm run toy:update -- <id>`              | `vite build` + `toy update <id>`                           |
+| `pnpm toy:update <id>`                    | Build and preview with `toy update <id> ./dist --json`     |
 | `pnpm exec esno scripts/publish-toy.ts create` | Build and print the preview URL                    |
 | `pnpm exec esno scripts/publish-toy.ts update <id>` | Build and print the update preview URL          |
 
@@ -57,9 +57,9 @@ npm; the SDK source no longer lives in this repo.
 
 There are **two** publish entrypoints. Pick by intent, not convenience:
 
-- **`npm run toy:publish` / `toy:update`** — build with Vite and invoke the Toy CLI.
+- **`npm run toy:publish`** — build with Vite and invoke the Toy CLI.
   Good for scripted / CI flows where the preview URL is captured downstream.
-- **`pnpm exec esno scripts/publish-toy.ts create|update`** — same underlying calls,
+- **`pnpm exec esno scripts/publish-toy.ts create|update`** (also `pnpm toy:update <id>`) — same underlying calls,
   plus parses the JSON response and prints a clear `Preview URL:` banner with
   the next-step hint (re-run with `--yes` after human review). **This is the
   one human authors should use** during interactive publish — the two-stage

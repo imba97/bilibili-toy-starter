@@ -11,21 +11,20 @@
 // 靠 beforeEach 清云存储来重置状态（而不是重建 store）。
 
 import { beforeEach, describe, expect, it } from 'vitest'
-import { cloud, toy } from 'bilibili-toy'
+import { cloud, rank, toy } from 'bilibili-toy'
 import '@/mock'
 import { RANK_HIDE_KEY, useRankStore } from './useRankStore'
 
 // mock 模式下 namespace 调用不依赖 window.toy；node 环境（vitest）下也能跑。
 // 必须放在任何 namespace 调用之前。
-toy.enableMock()
-
 const store = useRankStore()
 /** mock 其他人池最低分 17；25 分能让我排进前 10，方便断言「我在榜上」 */
 const MY_SCORE = 25
 
 describe('useRankStore 「不上榜」', () => {
   beforeEach(async () => {
-    await cloud.remove(['ci_total', RANK_HIDE_KEY])
+    toy.resetMock()
+    toy.enableMock({ latencyMs: 0 })
     await cloud.set({ ci_total: String(MY_SCORE) })
     await store.load()
   })
@@ -109,5 +108,19 @@ describe('useRankStore 「不上榜」', () => {
     store.bumpMyScore(1)
 
     expect(store.visibleList.value.some((e) => store.isMeEntry(e))).toBe(false)
+  })
+
+  it('旧分数已同步后仍能提交新签到，旧请求不会降低最高分', async () => {
+    expect(await store.syncScore(MY_SCORE)).toBe(true)
+    expect(await store.syncScore(MY_SCORE + 2)).toBe(true)
+    expect(await store.syncScore(MY_SCORE + 1)).toBe(true)
+    const mine = await rank.me()
+    expect(mine).toMatchObject({ ranked: true, score: MY_SCORE + 2, scoreNote: '' })
+    expect(store.myRank.value).toEqual(mine)
+    expect(store.list.value.find(store.isMeEntry)).toMatchObject({
+      score: mine.score, rank: mine.rank, scoreNote: ''
+    })
+    expect(store.list.value).toEqual(await rank.list())
+    expect(await cloud.get(['ci_total'])).toEqual({ ci_total: String(MY_SCORE) })
   })
 })

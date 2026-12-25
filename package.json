@@ -34,7 +34,7 @@
     "toy:login": "toy login",
     "toy:mylist": "toy mylist --json",
     "toy:publish": "vite build && toy create ./dist --json",
-    "toy:update": "vite build && toy update",
+    "toy:update": "esno scripts/publish-toy.ts update",
     "toy:stats": "toy stats",
     "toy:history": "toy history",
     "toy:bind": "toy video bind",
@@ -42,7 +42,7 @@
     "release": "bumpp"
   },
   "dependencies": {
-    "bilibili-toy": "^0.2.0",
+    "bilibili-toy": "^0.3.0",
     "vue": "^3.5.46",
     "vue-router": "^5.6.0"
   },

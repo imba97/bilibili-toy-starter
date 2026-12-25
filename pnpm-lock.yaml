@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       bilibili-toy:
-        specifier: ^0.2.0
-        version: 0.2.0
+        specifier: ^0.3.0
+        version: 0.3.0
       vue:
         specifier: ^3.5.46
         version: 3.5.46(typescript@6.0.3)
@@ -1377,8 +1377,8 @@ packages:
     engines: {node: '>=6.0.0'}
     hasBin: true
 
-  bilibili-toy@0.2.0:
-    resolution: {integrity: sha512-G2OUpn/D3BahozvYoQs5Cq/M7d/u9i2CaZKRBXPUV1kUgnrJO8LQP4MBUTNlBXs74p3Rzw8tEHiFsjMXvaNQRQ==}
+  bilibili-toy@0.3.0:
+    resolution: {integrity: sha512-k11OVLhJg/kr9jVLTS4A9oXL+YHjL5jC6aFXHcl4BmPJiSogR3hZFwYpBOJuxaIzJEf6tjPouZqq7GU2HBDO9Q==}
 
   birpc@2.9.0:
     resolution: {integrity: sha512-KrayHS5pBi69Xi9JmvoqrIgYGDkD6mcSe/i6YKi3w5kekCLzrX4+nawcXqrj2tIp50Kw/mT/s3p+GVK0A0sKxw==}
@@ -4014,7 +4014,7 @@ snapshots:
 
   baseline-browser-mapping@2.11.41: {}
 
-  bilibili-toy@0.2.0: {}
+  bilibili-toy@0.3.0: {}
 
   birpc@2.9.0: {}
 

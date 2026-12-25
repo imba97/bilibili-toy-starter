@@ -16,8 +16,6 @@
 //   - list 严格取前 limit 名：排不进 limit 就不会出现在 list 里（与真 SDK 一致）。
 //     「我」的真实名次由 me() 给出，UI 在顶部横幅展示 —— 不硬挤入榜。
 //
-// 数据源：「我」的 score = cloud KV 的 ci_total（与签到页同一份真值）。
-
 // 数据源：「我」的签到分数 = cloud KV 的 ci_total（与签到页同一份真值）；
 // 但**排行榜分数是服务端独立保存的「历史最高分」**，见下面的高分水位。
 //
@@ -36,9 +34,18 @@ type InternalRankRow = ToySDK.RankItem & { mid: number }
 
 /**
  * 服务端侧「历史最高分」水位，按榜位隔离（真 SDK 也是按 toy + 榜位 + 周期隔离）。
- * 只增不减；页面刷新（reload）后仍保留 —— 与真服务端一致。
+ * 每个 mock 存储独立维护，toy.resetMock() 后随新存储重新播种。
  */
-const highWaterMark = new Map<number, number>()
+const scoresByStore = new WeakMap<Map<string, string>, Map<number, number>>()
+
+function scoresFor(cloud: Map<string, string>): Map<number, number> {
+  let scores = scoresByStore.get(cloud)
+  if (!scores) {
+    scores = new Map()
+    scoresByStore.set(cloud, scores)
+  }
+  return scores
+}
 
 /**
  * 调试用：把水位「预置」成某个值，用来复现/验证「云存储被写坏、但服务端记录还在」。
@@ -76,6 +83,7 @@ function readMyScore(cloud: Map<string, string>): number {
  * 仍然记得历史最高分，这正是签到页自愈（repairCheckinState）的依据。
  */
 function highScore(board: number, cloud: Map<string, string>): number {
+  const highWaterMark = scoresFor(cloud)
   const seeded = highWaterMark.get(board)
   if (seeded === undefined) {
     const fromHint = debugSeed()
@@ -91,6 +99,7 @@ function meRow(score: number): InternalRankRow {
   return {
     rank: 0,
     score,
+    scoreNote: '',
     nickname: MOCK_SELF_NICKNAME,
     avatar: MOCK_SELF_AVATAR,
     mid: MOCK_DEFAULT_USER_ID
@@ -110,6 +119,7 @@ function sortRank(myScore: number): InternalRankRow[] {
   const all: InternalRankRow[] = getMockOthers().map<InternalRankRow>((u) => ({
     rank: 0,
     score: u.score,
+    scoreNote: '',
     nickname: u.nickname,
     avatar: u.avatar,
     mid: u.mid
@@ -140,7 +150,7 @@ function toRankItems(sorted: InternalRankRow[], limit: number): ToySDK.RankItem[
 rank.override('submit').mock((req, ctx) => {
   const board = req?.board ?? 1
   const next = Math.max(highScore(board, ctx.store.cloud), req.score)
-  highWaterMark.set(board, next)
+  scoresFor(ctx.store.cloud).set(board, next)
   return { score: next }
 })
 
@@ -162,13 +172,13 @@ rank.override('list').mock((req, ctx) => {
  * 返回的 score 是**服务端历史最高分**，与 cloud KV 可能不一致（云存储被写坏时），
  * 签到页据此自愈，详见 src/composables/checkin.ts#repairCheckinState。
  */
-rank.override('me').mock((req, ctx) => {
+rank.override('me').mock((req, ctx): ToySDK.MyRankResp => {
   const score = highScore(req?.board ?? 1, ctx.store.cloud)
   if (score <= 0) {
-    return { ranked: false, rank: 0, score: 0 }
+    return { ranked: false, rank: 0, score: 0, scoreNote: '' }
   }
   const sorted = sortRank(score)
   const idx = sorted.findIndex((r) => r.mid === MOCK_DEFAULT_USER_ID)
   const myRank = idx + 1 // idx = -1 ⇒ rank = 0 ⇒ ranked: false
-  return { ranked: myRank > 0, rank: myRank, score }
+  return { ranked: myRank > 0, rank: myRank, score, scoreNote: '' }
 })

@@ -15,7 +15,7 @@
 //   - 每次签到都先 `cloud.get` 拿权威值，再 `applyCheckin` 算增量，详见 checkin.ts。
 
 import { ref, watch } from 'vue'
-import { isDeniedError, isToyError } from 'bilibili-toy'
+import { isDeniedError } from 'bilibili-toy'
 import { rank, cloud, user } from '@/mock'
 import LoginGate from '@/components/LoginGate.vue'
 import { initToy, isAuthError, toErrorMessage } from '@/composables/useToy'
@@ -32,7 +32,7 @@ import {
 } from '@/composables/checkin'
 
 const state = ref<CheckinState>({ total: 0, lastDate: null })
-// 榜单 store 只被签到流程用来本地 +1（bumpMyScore），本页不负责加载榜单。
+// 签到后同步累计天数，本页不负责加载榜单。
 const rankStore = useRankStore()
 // 用户资料与登录态同源：门卫握手成功后 useLogin 已经存了一份，这里消费同一份
 // 引用，避免进首页再触发一次 user.profile()。这里的赋值也会同步到门卫那边
@@ -53,8 +53,6 @@ const message = ref('')
 const messageIsError = ref(false)
 /** 用户拒绝授权信息（数据确认弹窗选了"拒绝"）。点击"授权用户信息"按钮可重新触发弹窗。 */
 const userDenied = ref(false)
-// 防重复提交：本 session 内已把分数同步到榜单就不再 submitScore（幂等但也耗额度）
-let scoreSynced = false
 
 const today = () => formatDate(new Date())
 
@@ -75,19 +73,8 @@ async function fetchProfile() {
     userDenied.value = false
   } catch (err) {
     userProfile.value = null
-    userDenied.value = isToyError(err) && isDeniedError(err)
+    userDenied.value = isDeniedError(err)
     // 非拒绝类的失败（如网络/服务不可用）只在按钮回调里提示一次，避免反复 toast
-  }
-}
-
-/** 把累计天数同步到排行榜；失败静默（不阻塞签到主流程，下次进页面会再补） */
-async function syncScore(score: number): Promise<void> {
-  if (scoreSynced || score <= 0) return
-  try {
-    await rank.submit({ score })
-    scoreSynced = true
-  } catch {
-    // 忽略：榜单分数落后会在下次进页面时补交
   }
 }
 
@@ -130,9 +117,7 @@ watch(
       dataReady.value = true
       // 补交：上次 submitScore 失败会导致榜单分数落后，进页面时对齐一次（§7-4 仍是按事件提交）
       if (mine && state.value.total > mine.score) {
-        await syncScore(state.value.total)
-      } else if (mine && mine.score >= state.value.total) {
-        scoreSynced = true
+        await rankStore.syncScore(state.value.total)
       }
     } catch (error) {
       handleAuthError(error)
@@ -181,7 +166,6 @@ async function checkin() {
     const raw = await cloud.get([STORAGE_KEYS.total, STORAGE_KEYS.lastDate])
     const result = await applyCheckin(raw, today(), (writes) => cloud.set(writes))
     // 无论签没签成，先用云端真值刷新本地展示（避免出现比真实值小的累计天数）
-    const before = state.value.total
     state.value = result.state
 
     if (result.outcome === 'write-failed') {
@@ -193,15 +177,10 @@ async function checkin() {
       return
     }
 
-    // 本地榜单 +1：避开服务端 submitScore 同步延迟，立即让 rank.vue 看到新分数。
-    // 增量按「云端新值 - 本地旧值」算，跨设备/多端签到也不会重复加分。
-    const delta = Math.max(1, result.state.total - before)
-    rankStore.bumpMyScore(delta)
-    // 排行榜分数 = 累计签到天数，只在签到事件提交一次（§7-4）；失败下次进页面补交
-    const scoreBefore = scoreSynced
-    await syncScore(result.state.total)
+    // 首次加载时对齐的是旧分数，签到产生的新累计天数仍需提交。
+    const synced = await rankStore.syncScore(result.state.total)
     notify(
-      scoreSynced || scoreBefore
+      synced
         ? `签到成功！累计 ${state.value.total} 天`
         : `签到成功！累计 ${state.value.total} 天（榜单同步稍候自动补上）`
     )

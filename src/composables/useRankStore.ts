@@ -1,7 +1,7 @@
 // filepath: src/composables/useRankStore.ts
 //
 // 排行榜全局共享状态 —— 由 rank.vue 在登录门卫放行后首次加载，index.vue 复用
-// 同一份（签到后本地 +1，见 bumpMyScore）。
+// 同一份（签到后按提交返回的最高分更新，见 syncScore）。
 //
 // 动机：签到后立即跳到排行榜页时，由于服务端存储/同步存在延迟，如果每次进页
 // 都重新拉一次，可能看到旧的天数。改为：进排行榜页时拉一次，之后榜单状态
@@ -54,11 +54,8 @@ const me = ref<ToySDK.UserProfileResp | null>(null)
 /**
  * 我是否已选择「不上榜」。
  *
- * 为什么只能在前端「藏」：d.ts 的 rank 能力只有 submit / list / me，没有
- * 「摘掉我的榜位」这类接口，且 RankItem 不带 toyOpenId/mid —— 服务端榜单里
- * 有没有我，不是本 Toy 能决定的。所以「不上榜」= 把这条偏好写进云存储
- * （跨刷新 / 跨设备持久化），渲染榜单时把「我」那一行剔除。
- * 影响面：只是本用户视角看不到自己那一行；服务端榜单本身不变。
+ * 隐藏偏好只影响本人的榜单视图。rank.clear() 会删除所有周期的成绩，
+ * 签到页还需要总榜最高分来修复云存储，因此切换显示时保留服务端记录。
  */
 const hiddenFromRank = ref(false)
 
@@ -151,6 +148,23 @@ async function load(): Promise<void> {
 }
 
 /**
+ * 提交累计天数。排行榜读取有缓存延迟，提交返回的总榜最高分可以立即使用。
+ * 同步失败时保留签到结果，下一次打开首页会再次对账。
+ */
+async function syncScore(total: number): Promise<boolean> {
+  if (total <= 0) return false
+  try {
+    const { score } = await rank.submit({ score: total })
+    if (myRank.value && score > myRank.value.score) {
+      bumpMyScore(score - myRank.value.score)
+    }
+    return score >= total
+  } catch {
+    return false
+  }
+}
+
+/**
  * 本地 +delta：我上榜了就把 list 里那行的 score 同步增加；myRank 始终反映。
  *
  * 不发起任何网络请求 —— 服务端的真实 score 已在签到时通过 rank.submit 上报。
@@ -159,34 +173,34 @@ async function load(): Promise<void> {
  * 「未上榜 / nick 不匹配」两种情况下不影响 list：list 是 top-N 固定切片，
  * 把「我」强行塞进去会破坏 rank 编号 / 顺序，违背 SDK 语义。
  *
- * @param delta  累加增量（签到固定传 +1）
+ * @param delta  提交返回的最高分与本地成绩之差
  */
 function bumpMyScore(delta: number): void {
-  if (delta === 0) return
+  if (delta <= 0 || !myRank.value) return
+  const score = myRank.value.score + delta
   const meNick = me.value?.nickname
   // 1) 找到「我」在 list 里的位置 → 同步 +delta，按 score 重排，重算名次
   let foundLocalRank = -1
   if (meNick) {
     const idx = list.value.findIndex((e: ToySDK.RankItem) => e.nickname === meNick)
     if (idx !== -1) {
-      const updated = list.value.map((e, i) => (i === idx ? { ...e, score: e.score + delta } : e))
+      const updated = list.value.map((e, i) =>
+        i === idx ? { ...e, score, scoreNote: '' } : e
+      )
       // 重新按 score 降序排序，避免 +delta 后位次错乱
       updated.sort((a, b) => b.score - a.score)
-      list.value = updated
+      list.value = updated.map((entry, i) => ({ ...entry, rank: i + 1 }))
       foundLocalRank = updated.findIndex((e) => e.nickname === meNick)
     }
   }
   // 2) myRank 同步：ranked 只在 list 内能找到「我」时才置 true（不要让 score>0
   //    误触发"已上榜"分支，避免未上榜用户的横幅切换成"已上榜"）
-  if (myRank.value) {
-    const next: ToySDK.MyRankResp = {
-      ranked: myRank.value.ranked || foundLocalRank !== -1,
-      // 本地名次：以排序后的 list 位置为准；list 外（top-N 之外）保持原值，
-      //   待下次 reload() 才反映服务端真值
-      rank: foundLocalRank !== -1 ? foundLocalRank + 1 : myRank.value.rank,
-      score: myRank.value.score + delta
-    }
-    myRank.value = next
+  myRank.value = {
+    ranked: myRank.value.ranked || foundLocalRank !== -1,
+    // 列表外保留原名次，刷新时再取服务端真值。
+    rank: foundLocalRank !== -1 ? foundLocalRank + 1 : myRank.value.rank,
+    score,
+    scoreNote: ''
   }
 }
 
@@ -196,7 +210,7 @@ function bumpMyScore(delta: number): void {
  * 顺序刻意是「先落盘、后改状态」：写失败时本地状态不动并向上抛错，调用方提示用户 ——
  * 不会出现「界面显示已隐藏，刷新后又冒出来」的假成功。
  *
- * 不动服务端分数：分数仍按签到事件正常 submit（历史榜位无法撤销），
+ * 不动服务端分数：分数仍按签到事件正常 submit，
  * 恢复上榜后立刻按真实分数回到榜单。
  */
 async function setHiddenFromRank(hidden: boolean): Promise<void> {
@@ -226,6 +240,7 @@ export function useRankStore() {
     errorMessage,
     hasLoaded,
     load,
+    syncScore,
     bumpMyScore,
     isMeEntry,
     setHiddenFromRank

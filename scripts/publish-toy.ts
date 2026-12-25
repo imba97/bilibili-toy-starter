@@ -17,7 +17,7 @@
 //   esno scripts/publish-toy.ts create                    # first publish
 //   esno scripts/publish-toy.ts update <toy-id>           # update existing toy
 //   esno scripts/publish-toy.ts create -- --slug my-toy  # pass-through flags
-//   npm run toy:publish                                   # alias of `create`
+//   pnpm toy:update <toy-id>                              # alias of `update`
 
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -39,6 +39,19 @@ if (!action || (action !== 'create' && action !== 'update')) {
   process.exit(2)
 }
 
+const isUpdate = action === 'update'
+const toyId = isUpdate ? rest.shift() : undefined
+if (isUpdate && (!toyId || toyId.startsWith('-'))) {
+  console.error('update requires a toy-id: pnpm toy:update <toy-id>')
+  process.exit(2)
+}
+const flags = rest[0] === '--' ? rest.slice(1) : rest
+if (flags.some((flag) => /^--(?:yes|json)(?:=|$)/.test(flag))) {
+  console.error('Preview uses --json without --yes. Submit separately after reviewing the preview.')
+  process.exit(2)
+}
+const toyArgs = [action, ...(toyId ? [toyId] : []), toyDist, '--json', ...flags]
+
 // --- Stage 1: build ---
 // SDK 现在已经从 monorepo 中拆分出去成为独立仓库 `bilibili-toy`，
 // 通过 `pnpm add bilibili-toy` 安装，使用方拿到的是 npm 上发布的
@@ -53,24 +66,7 @@ if (!existsSync(toyDist)) {
 }
 
 // --- Stage 2: toy create/update WITHOUT --yes ---
-const isUpdate = action === 'update'
-const doubleDashIndex = rest.indexOf('--')
-const passthroughArgs = doubleDashIndex >= 0 ? rest.slice(doubleDashIndex + 1) : []
-const beforeDoubleDash = doubleDashIndex >= 0 ? rest.slice(0, doubleDashIndex) : rest
-
-let toyArgs: string[]
-if (isUpdate) {
-  const toyId = beforeDoubleDash[0]
-  if (!toyId) {
-    console.error('update requires a toy-id: esno scripts/publish-toy.ts update <toy-id>')
-    process.exit(2)
-  }
-  toyArgs = ['update', toyId, toyDist, '--json', ...passthroughArgs]
-} else {
-  toyArgs = ['create', toyDist, '--json', ...passthroughArgs]
-}
-
-console.log(`\n▸ [2/2] toy ${toyArgs.join(' ')}\n`)
+console.log(`\n▸ [2/2] toy ${action}\n`)
 console.log('   (Running WITHOUT --yes — this will only generate a preview_url.)\n')
 
 // Capture JSON output so we can surface preview_url clearly. toy CLI 的 --json
@@ -102,7 +98,7 @@ if (previewUrl) console.log(`   Preview URL: ${previewUrl}\n`)
 else console.log('   Preview URL: (toy response had no preview_url)\n')
 
 console.log('   Open the preview in your browser, then decide:')
-console.log('     • Submit for review  → re-run the same command with `--yes`')
-console.log('                          (or: `toy create <dist> --json --yes`)')
+console.log(`     • Submit for review  → toy ${action}${toyId ? ` ${toyId}` : ''} ./dist --json --yes`)
+if (flags.length) console.log('                          Include the same flags as the preview.')
 console.log('     • Reject / tweak     → edit src/ and re-run this script')
 console.log('')

@@ -8,12 +8,11 @@
 // 未登录时门卫只展示引导卡片，本页一次榜单请求都不发（数据加载挂在 watch(isLoggedIn) 上）。
 //
 // 「我的排名」高亮：d.ts 声明 RankItem 没有 toyOpenId（榜单不含用户标识），
-// 所以没法精确匹配「我」。近似方案：拿 getMyRank 的 rank 高亮对应名次；
-// 同分名次唯一，rank 本身就是稳定标识。拿不到 myRank 时不高亮（宁缺勿滥）。
+// 因此仅在 getMyRank 确认已上榜时按昵称匹配。
 //
 // 「不上榜」：hover 自己那一行 → 「我」tag 让位给 i-ci-hide 图标（tooltip「不上榜」），
 // 点击即写云存储偏好；此后榜单渲染（含刷新后）都不再出现我这一行。
-// 只有本用户视角生效 —— 服务端榜单摘不掉，详见 useRankStore.hiddenFromRank。
+// 只影响本人的视图，保留用于恢复累计签到天数的服务端成绩。
 
 import { ref, watch } from 'vue'
 import LoginGate from '@/components/LoginGate.vue'

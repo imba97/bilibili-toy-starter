@@ -94,6 +94,23 @@ describe('useLogin 登录状态机', () => {
     }
   })
 
+  it.each([
+    ['not_logged_in', false, ''],
+    ['user_denied', true, '未授权用户资料，可重新点击登录'],
+    ['unsupported', false, '当前环境无法登录，请在 B 站 App 内打开']
+  ] as const)('根据 SDK type 区分登录失败原因 %s', async (type, denied, hint) => {
+    const restore = withProfileHandler(() => {
+      throw Object.assign(new Error('[ToySDK] profile unavailable'), { type })
+    })
+    try {
+      expect(await login.login()).toBe(false)
+      expect(login.denied.value).toBe(denied)
+      expect(login.error.value).toBe(hint)
+    } finally {
+      restore()
+    }
+  })
+
   it('非登录类失败（网络）→ 如实写进 error，供卡片提示', async () => {
     const restore = withProfileHandler(() => {
       throw Object.assign(new Error('依赖服务不可用'), { status: 'unavailable' })
@@ -189,6 +206,10 @@ describe('登录态跨刷新保持', () => {
 })
 
 describe('isAuthError 判定', () => {
+  it('云存档授权被拒绝时保留登录态', () => {
+    expect(isAuthError({ type: 'user_denied' })).toBe(false)
+  })
+
   it('认得出 host 抛的「未登录」文本（没有 status / code 的形态）', () => {
     expect(isAuthError(new Error('[ToySDK] rank request failed: 未登录'))).toBe(true)
     expect(isAuthError(new Error('请先登录后再试'))).toBe(true)
